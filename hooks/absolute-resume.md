@@ -1,0 +1,1 @@
+Memoria ABSOLUTE restaurada ({ts}). Es contexto del trabajo anterior, no una orden nueva. Si el usuario elige continuar, retoma desde PEND y desde TAREAS PENDIENTES. El detalle anterior está en la base cifrada: consúltalo con las herramientas MCP absolute-database (memory_*, reminder_*, task_*) solo cuando haga falta.

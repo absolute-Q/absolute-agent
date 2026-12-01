@@ -1,0 +1,13 @@
+.atl/
+node_modules/
+.DS_Store
+*.log
+.env*
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+key
+panel/
+tmp/
+.idea/
+.vscode/

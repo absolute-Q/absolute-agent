@@ -1,0 +1,83 @@
+# absolute-agent
+
+Configuración completa para CLIs de agentes de terminal (Claude Code, Codex, ...): skills, hooks y reglas. Parte del ecosistema ABSOLUTE.
+
+- Objetivo y criterios: [goal.md](goal.md)
+- Reglas del agente: [rules.md](rules.md)
+- Plan: [plan.md](plan.md)
+
+## Instalación
+
+Clona el repositorio y ejecuta el instalador:
+
+```sh
+git clone https://github.com/absolute-Q/absolute-agent.git
+cd absolute-agent && node setup/install.mjs
+```
+
+Requiere Node (sin dependencias). El instalador es guiado: eliges con flechas y Enter. Pasos:
+
+1. CLI destino: Claude Code o Codex.
+2. Categorías: `agents`, `rules`, `skills`, `hooks`, `mcp`.
+3. Límite de contexto para compactar (solo Claude Code): 150000 (por defecto), 100000, 200000 o 300000 tokens.
+4. Minutos entre recordatorios (si eliges `hooks` o `mcp`): 30 (por defecto), 15 o 60.
+5. Pregunta: ¿eliminar la configuración externa existente de las categorías copiadas?
+6. Confirmación.
+
+Qué hace cada categoría:
+
+- `agents`, `rules`, `skills`: se copian a `~/.claude/<categoría>/` (o `~/.codex/`). Sin eliminar, no sobrescribe archivos existentes.
+- `hooks`: no se copia. Fusiona `hooks/hooks.json` en `settings.json` (Claude Code) o `hooks.json` (Codex), sustituyendo `{{ROOT}}` por la ruta de este clon. Los hooks se ejecutan desde el clon: no lo muevas ni lo borres.
+- `mcp`: no se copia. En Claude Code registra el servidor `absolute-database` con `claude mcp add --scope user absolute-database -- node <clon>/mcp/absolute-database.mjs`; si ya existía, lo da por bueno, y si falla, lo informa y sigue. En Codex imprime la instrucción para registrarlo a mano.
+- Límite y recordatorios: en Claude Code se guardan en `settings.json` (`env`: `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, `ABSOLUTE_REMINDER_MINUTES`) y, en ambos CLIs, en `~/.absolute/config.json` (`ABSOLUTE_HOME` cambia la carpeta), que los hooks leen si el entorno no llega.
+
+Antes de cambiar nada, el instalador copia lo que va a tocar a `~/.claude/absolute-backup-<fecha>/` (o `~/.codex/`; `~/.claude.json` también si registra el MCP). Si el JSON existente no se puede leer, aborta sin cambios. Si eliges eliminar, borra el contenido actual de las categorías copiadas y, con `hooks`, los hooks declarados en el archivo del CLI. `--dry-run` lista lo que copiaría, registraría y configuraría, sin hacerlo.
+
+Para confirmar el MCP: `claude mcp list`.
+
+## Requisitos
+
+Node 22.5 o superior (usa `node:sqlite`; verificado en Node 26.8). Sin dependencias.
+
+## Inicio de sesión
+
+Al abrir una sesión nueva (`startup` o `clear`), el hook `absolute-initializing` inyecta el prompt de ABSOLUTE INIT. Se activa con tu primer mensaje: pregunta de qué trata la sesión, qué skills usar y el criterio de terminado, arma el GOAL y se lo pasa a `absolute-architect`, que genera el plan. Nada se ejecuta hasta que apruebes el plan.
+
+Para que el architect sea la sesión principal: `claude --agent absolute-architect`.
+
+## Panel de tareas
+
+Al iniciar la sesión, el hook levanta un panel local y muestra su enlace con un token (solo localhost). El panel dibuja la lista de tareas de la base cifrada, generada por código, no por el agente. Las tareas pendientes se pueden completar ahí; los cambios del panel y del agente van a la misma lista.
+
+## Diagnóstico
+
+```sh
+node setup/doctor.mjs [--cli claude|codex] [--home <dir>] [--json]
+```
+
+Imprime una línea por comprobación: `OK`, `AVISO` o `FALLA`. Sale con código 0 si ninguna falla (los avisos no cuentan) y con 1 si alguna falla; 2 si los argumentos son inválidos. Con `--json` imprime `{checks: [{name, status, detail}], ok}`. `--home` cambia la carpeta base que contiene `.claude` o `.codex`; `ABSOLUTE_HOME` cambia la carpeta de datos.
+
+Qué comprueba:
+
+- Node 22.5 o superior y `node:sqlite`.
+- Carpeta de datos escribible; clave con permisos 600 y 32 bytes; la base abre y descifra una fila (aviso si aún no hay memoria; falla si la base existe y falta la clave o no descifra).
+- `config.json` válido.
+- `settings.json` (o `hooks.json` en Codex) legible, con los hooks de `PreCompact`, `PostCompact`, `SessionStart` (resume, initializing, graph), `UserPromptSubmit` y `Stop` (capture), y cada script de esos comandos existente en disco (detecta un clon movido o borrado).
+- `CLAUDE_CODE_AUTO_COMPACT_WINDOW` presente y >= 100000 (aviso si falta; falla si es menor).
+- Agents, rules y skills copiados en `~/.claude` (aviso si no hay ninguno).
+- MCP (solo Claude Code): `claude mcp list` debe mostrar `absolute-database` conectado (aviso si no existe el binario `claude` o falla al ejecutarse; falla si no aparece o aparece sin conectar).
+- Handshake del servidor MCP: `initialize` y `tools/list` devuelven 9 herramientas en menos de 5 s.
+- Panel: se enlaza a 127.0.0.1 en un puerto libre y responde `/health`, en una carpeta temporal.
+
+No escribe fuera de la carpeta de datos y de carpetas temporales.
+
+## Límites conocidos de v1
+
+- Los hooks y el MCP tienen pruebas unitarias y se probaron con clientes reales donde se indica en `plan.md` (sección "Verificación v1"); no se ejerció una sesión interactiva larga con compactación real.
+- Codex no está verificado: `hooks.json`, registro del MCP y agentes en TOML son soporte sin comprobar.
+- El panel pone el token en la URL (solo localhost): quien vea la URL o el historial del navegador tiene acceso al panel de ese proyecto.
+- La clave de cifrado vive en un archivo 600 junto a los datos (`~/.absolute/key`); no usa el llavero del sistema operativo.
+- La búsqueda descifra en memoria todas las filas del alcance: no hay índice sobre datos cifrados.
+- Requiere Node 22.5 o superior.
+
+Repositorio: https://github.com/absolute-Q/absolute-agent.git
