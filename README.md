@@ -39,6 +39,44 @@ Para confirmar el MCP: `claude mcp list`.
 
 Node 22.5 o superior (usa `node:sqlite`; verificado en Node 26.8). Sin dependencias.
 
+## Cómo se usa
+
+1. **Abre `claude` en tu proyecto** y escribe tu primer mensaje (aunque sea un saludo). ABSOLUTE INIT entrevista de a una pregunta: tema, tipo de trabajo, alcance, skills, intensidad y criterio de terminado. Si ya dijiste qué quieres, infiere las respuestas y solo confirma. Con `saltar` arma un GOAL mínimo.
+2. **Confirma el GOAL** (`Confirmar` o `Ajustar`). `absolute-architect` genera el plan en formato ABSOLUTE/1 con tareas `T1`, `T2`... Nada se ejecuta hasta que apruebes el plan.
+3. **Mira el panel.** El enlace con token aparece en la primera respuesta: ahí se dibuja la lista de tareas y puedes marcarlas En curso, Hecha o Bloqueada.
+4. **Trabaja por flujos:** plan, feat, test, review, fix, pr. Los tests corren después de cada feat o fix, y no hay PR sin suite en verde.
+5. **La memoria es automática.** Los hooks guardan cada conversación cifrada; pregúntale al agente cosas como "¿qué decidimos sobre X?" y consulta la base con `memory_search`. Al superar el límite de contexto elegido en la instalación, Claude Code compacta con el formato ABSOLUTE/1 y la próxima sesión retoma el resumen y las tareas pendientes.
+
+### Skills
+
+Se invocan con `/nombre` o las usa el agente solo según su descripción.
+
+| Skill | Para qué |
+|---|---|
+| `/absolute-goal` | Convertir una petición en un GOAL con criterios verificables |
+| `/absolute-plan` | Plan ABSOLUTE/1 con tareas numeradas, vía `absolute-architect` |
+| `/absolute-tasks` | Generar la lista de tareas y guardarla en la base |
+| `/absolute-architecture` | Diseñar antes de construir: componentes, flujo, tradeoffs |
+| `/absolute-feat` | Construir una función nueva, con test primero |
+| `/absolute-testing` | Escribir tests (RED, GREEN, comprobar que el test muerde) |
+| `/absolute-fix` | Reproducir, hallar la causa raíz y corregir una vez |
+| `/absolute-review` | Revisión independiente de solo lectura de un diff |
+| `/absolute-pr` | Preparar la entrega: suite en verde y commit convencional |
+| `/absolute-ultracode` | Modo intensivo: un agente por unidad en paralelo y verificación adversarial |
+| `/absolute-analytics` | Análisis de datos con fuentes reales y límites explícitos |
+
+### Agentes
+
+`absolute-architect` dirige y planifica, y asigna cada tarea a `absolute-fullstack` (feat, fix y review sin seguridad), `absolute-devops` (pr y entrega), `absolute-pentester` (seguridad, solo lectura) o `absolute-analist` (analytics, solo lectura). Para que el architect sea la sesión principal: `claude --agent absolute-architect`.
+
+### Reglas siempre activas
+
+Resumido (`caveman`), formato ABSOLUTE/1 (`output`), cifrado (`hash`), memoria (`memory`), flujos (`workflow`), un agente por tarea (`multiagent`, `role`), mapa del repo antes de leer archivos (`map`), tests siempre (`test`) y todo por la lista de tareas (`task`).
+
+### Herramientas de la base (MCP `absolute-database`)
+
+`memory_save`, `memory_search`, `memory_recent`, `memory_sessions`, `reminder_add`, `reminder_list`, `task_add`, `task_update` y `task_list`. El agente las usa solo; no hace falta llamarlas a mano.
+
 ## Inicio de sesión
 
 Al abrir una sesión nueva (`startup` o `clear`), el hook `absolute-initializing` inyecta el prompt de ABSOLUTE INIT. Se activa con tu primer mensaje: pregunta de qué trata la sesión, qué skills usar y el criterio de terminado, arma el GOAL y se lo pasa a `absolute-architect`, que genera el plan. Nada se ejecuta hasta que apruebes el plan.
@@ -79,5 +117,9 @@ No escribe fuera de la carpeta de datos y de carpetas temporales.
 - La clave de cifrado vive en un archivo 600 junto a los datos (`~/.absolute/key`); no usa el llavero del sistema operativo.
 - La búsqueda descifra en memoria todas las filas del alcance: no hay índice sobre datos cifrados.
 - Requiere Node 22.5 o superior.
+
+## Licencia
+
+MIT. Ver [LICENSE](LICENSE).
 
 Repositorio: https://github.com/absolute-Q/absolute-agent.git
