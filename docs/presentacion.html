@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>ABSOLUTE: presentación</title>
+<style>
+@page { size: A4; margin: 13mm 14mm 13mm 14mm; }
+:root { --ink:#1d2433; --mut:#5b6577; --line:#d5dae3; --acc:#2f4bb8; --accbg:#eef1fb; --ok:#1c7a4b; --warn:#a15c00; --warnbg:#fff6e6; --code:#f4f5f8; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin:0; background:#fff; color:var(--ink); font:9.6pt/1.4 "DejaVu Sans","Helvetica Neue",Arial,sans-serif; }
+h1 { font-size:25pt; margin:0 0 2mm; letter-spacing:-.5px; }
+h2 { font-size:14pt; margin:0 0 3mm; color:var(--acc); border-bottom:1.5px solid var(--acc); padding-bottom:1.5mm; }
+h3 { font-size:10.8pt; margin:4mm 0 1.5mm; }
+p { margin:0 0 2.5mm; }
+.sub { color:var(--mut); font-size:11.5pt; margin-bottom:5mm; }
+section { break-after: page; }
+section:last-of-type { break-after: auto; }
+table { width:100%; border-collapse:collapse; margin:2mm 0 3mm; font-size:8.8pt; break-inside:auto; }
+th { text-align:left; background:var(--accbg); color:var(--acc); padding:1.6mm 2.2mm; border:1px solid var(--line); }
+td { padding:1.1mm 2mm; border:1px solid var(--line); vertical-align:top; }
+tr { break-inside:avoid; }
+code, pre { font-family:"DejaVu Sans Mono","Courier New",monospace; font-size:8.6pt; }
+code { background:var(--code); padding:.2mm 1mm; border-radius:2px; }
+pre { background:var(--code); border:1px solid var(--line); border-radius:3px; padding:2.5mm 3mm; margin:1.5mm 0 3mm; white-space:pre-wrap; break-inside:avoid; }
+.note { background:var(--accbg); border-left:3px solid var(--acc); padding:2mm 3mm; margin:2.5mm 0; break-inside:avoid; }
+.warn { background:var(--warnbg); border-left:3px solid var(--warn); padding:2mm 3mm; margin:2.5mm 0; break-inside:avoid; }
+ul, ol { margin:0 0 2.5mm; padding-left:5.5mm; }
+li { margin-bottom:1mm; }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:5mm; }
+.pill { display:inline-block; font-size:8.4pt; padding:.3mm 2mm; border-radius:9px; border:1px solid var(--acc); color:var(--acc); background:#fff; margin:0 .8mm .8mm 0; }
+.num { display:inline-block; width:5.2mm; height:5.2mm; line-height:5.2mm; border-radius:50%; background:var(--acc); color:#fff; text-align:center; font-size:8.5pt; font-weight:bold; margin-right:1.5mm; }
+svg { display:block; width:100%; height:auto; margin:2mm 0 3mm; }
+ul.two { columns:2; column-gap:6mm; }
+ul.two li { break-inside:avoid; }
+.foot { color:var(--mut); font-size:8.4pt; margin-top:4mm; }
+
+/* black and white, ASCII look */
+
+:root { --ink:#fff; --mut:#c8c8c8; --line:#707070; --acc:#fff; --accbg:#0c0c0c; --ok:#fff; --warn:#fff; --warnbg:#0c0c0c; --code:#0c0c0c; }
+@page { background:#000; }
+html, body { background:#000; color:#fff; }
+body { font-family:"Liberation Mono","DejaVu Sans Mono","Courier New",monospace; font-size:8.4pt; }
+h1, h2, h3 { font-family:inherit; }
+h2 { border-bottom:1px solid #fff; }
+th { background:#1a1a1a; }
+a { color:#fff; }
+.pill { background:#000; }
+.num { background:#fff; color:#000; border-radius:0; }
+.note { border-left:3px solid #fff; }
+.warn { border-left:3px dashed #fff; }
+.brand { margin:0 0 4mm; }
+.brand pre { margin:0; padding:0; border:0; background:none; color:#fff; white-space:pre; font-family:"Liberation Mono","DejaVu Sans Mono","Courier New",monospace; }
+.brand .logo { font-size:3.4pt; line-height:3.2pt; margin-bottom:2mm; }
+.brand .title { font-size:7.6pt; line-height:1.05; }
+.sr { position:absolute; left:-9999px; }
+section:first-of-type { break-after:auto; }
+</style>
+</head>
+<body>
+<section>
+<header class="brand" aria-label="ABSOLUTE"><pre class="logo" aria-hidden="true">--::::::::::::::::::::::::::::............:::::----==-====--==++++=+====-===-----::::::::::::::::::::::::::::::--------------------====-======---:....:::::.....  .      . .:::-===++++++**####****+++=-:..   .     .                          .
+--::::::::::::::::::::::::.................::::-----.     ........::------==--------::::-::------::::-:-------=-----------------------------::::...::::::::....  .........:::----==========+***+++++++==-:
+--:::::::::::::--:::::::.:::::.............::::-----        . :=::..      ..:--==--------------=--------------**+--==-=====----------------:...:::::::::......::::::::--:--===+========++++=========-:.
+-:::::::::::::::::::::::::::::..............:::-----:         --------:::..    .------------==-===========-----=*#--==========--------::::::::::::::::::-----===========++++++=====----::::::::::..
+:::::::::::::::::::::-::-::::::.............:::::----:.                 .:::::..  .:....::::--==============++**=#%+----======--:-::::::::::--:::::::--=++++++++++++++++++==--:..          ..                                               ....
+::::::::....:::::::::::::-::::.............::::::::::--                        ..:::..  ...::.:--==========*+-==**##+-=-==-----------::::::::::::--===+++++++*++++++===--::...                                                              ..::
+:::::::........::::::::::::.....................::::::        ..                   .::::..:..-. :::-==++====== :#%#+-.-=====-===------:::::::::-==++++**+******+=-:::::.............      ............                                        .:
+:...........  .:....::::......    ...       .......::    ..-===:::::.:...              .. .:. :. :::::--=+==+==-+##=+. =+++==-=------------:-=*#####*#+:. ...::-++-:.:::...::::.         ........
+......         ..............       .       .......:::::--===---------::::....              :: .: .:::::::-==+*==-%*  :=:: .=+========-----=#%%%@%%#**-....=:-=: .-=+=::.....             ..
+......        .......:::........            ......:::::::-----::::::::-::::::::...           .:. -  .::::...:-=====#=.:::=*+:++======--=+-+%%%#+-..   -.:=-+- =%*-: -**:.              .....
+.... ..   .......::...:............         ......::::::-----=-:......:::::::::::::..:::       :. :.  ..:.....::-===*.:=*#+--++**=----+-:*%%*:        .::+.: -.+**#=:.=*+.     .   ..::::.....
+:..  .    ...--:::. ..:::..:............    ......:::::::----=:     ........::::::::::-**=-:. :-=-.-=:.-::::.... ...:-.:=.   . .==-:-+.:##%+           :=+::.    .-+#*==+++-:::::::-::::::.             .        .......     .....             .
+  .....   .. .....     .....:.::::.......  ....::.:--::::---==.           ........:...::=+====--*+++#####%**+===-:..-:..          :.=.=+**:            :++%.        .-*#**##+=-==----:::::.                   ..::-----=::----:.        .......
+.....                  ...:::::::::::.........::::::-----====-                    ......:-::--.    .:-=+++*###%####-.:.:-:         --+**=               ==:             :=-:.  ==----::....                    .....:--==-::.... .        .....
+                    .................... ..:::::::::---==+===-       .--. ..==++++++============++==*#+-=+++-.   += :#-:.=-        +=**:        .:-=-...            ...  ...:-:--:...... ..                         ::::.       ..            .:
+                  .............        .....::::::---=======+=.    .:**: :+  .-=*%@@@%@@@@@@@@@@#++:.-=: -++-=.-:#. -*.:=+=-      =+*-       .+##%%@###+.       -*===+=======--:                               .  ..::...         .....   .   .:
+             ..... ..                    ...:::::----========+=:.. +%##*==.  .:+*#%%@%%@@%%@@%%**- .::  .*+=*.--%#  -=+@%#.-=.  :+**.       :  -%:. .  :=:    : -+==--------:.                            ...::::::-----:.....   ...     ..  ..:
+-:.      ........                         ..::::----====---------. -==-=====-=+=*###%%%@@@@@@%%##*+*##**+:--.=:*@=   .-=**+=--:-##*         .:-*%+#####%+.  ..:-+===-----::::.....                .: ..:---+++======-====:....:...        .....:
+**+=.          .                       ....::::------:.....:::::--..       .+=+= --.=-+++==-+=-++++=.:==--  .- := .      .-##***+-           #%@##%@@%*.   : ..:+++++=====-----:::::......  ..:--:-----=====++=+====---=----:-=++-.     ..::::::
++==--:              ...              .....:::::-----.............:-::=.:--**=-=. -+++-===--+##*##+:.  =+=:  . ::. ....      .=-..::          :%%=:+@%*+=--..    =+=++++++++==----:---===----=+==========================------==-:......:::::::-
+==---::.            ....       .  ..........::::::..    ..........:::.:+#%%+::   .-=*##%%%%@@%###**=::=-   -:=-  =#%%%*=-...: ...-=- :        *#: -+=+***+=-=-----++*+==--+===---:::.:==+++++++=++==+++===========-==-::::::::::::.:::::::::::::
+=--:::::::.     ................                       ...........:---*##=    -   --:. .--*@@%#**+: .:. :+##-...#@@%#*++-::=+-   ---::==.      +%#**###**+=-:     =-.     ..:.   .    .::=+++++===+++========--==-:........:::::::::::::::::::::
+=--::::::--:=-.     ....  ... ..                           .     ..:==+=.    :.   .:----:=%@@%###**++*####+:. =@@@@%#*=--:-++-::  -*#+-==-.     *#*=%#%@+-=+*-.  .   .:.    .:::. .......:-+==========----======:..........::::::--------::::---
+=--:::::::::::-:.   ......                    ..                ....:-=--.. :=:--:.       +%%**#%%#**++=::.  +@@@@#*+==+**#*-: .  -==-:. ::  .-=.#=:@#*==+=:...:-:.::. .     :-.:.     .-=::=============++=++=-::........:::::::::::::::::-----
+----:::::.::-:::::.........                     ....        .   ...:=+=:=+-::::::--::...   :====--::::.    -#@%%#***+===+%#+. :.  -*.. .   .+%%*-=:=*=--=:..:.            ...=---::.      .::++++==+**+======-:::.........:::::::::::::::::-:---
+----:::::.:::::::::::::.                                         ..-=--:-=.:.:::-::::::::..              :=+***+====:    :. :=. .--+ .    .+*+--=-===+****+=-:          .:----:.:- ..       .=*++++**++=====-::::.......::::::::::::::::::::::::
+----::::::::::::::::::--:::. .                             ..:-:--.  =-:.-....  -:...........        ..:-*#%@%###+++**+=.  .-:.:.:*.  .-. .-===::=+****+*++=-:        .::::::::.             :**++*+++++=+==---:::::..:::.:::::::::::::::::-::--
+-----:::..:::::::::::::-----==++++++====:.              . .:.-:....::-: ..      .-.......   . *%: .-=+*#%%#**#*###%#*+::....  ... =: -+*:-+=: :=+**+=+++++=-:.        :::::.                 .-**++*+++=++===-:::::::::::::::::::---:::-:-------
+::::-::::....::::::::::--::::----=++++=---:..            ..  ....--::=..:...   . ::        .-*@@%%@@@%%%%%#*+=--===::-.   ..       =-+ .=:  :+***+--++****++++==-----::::.                     .=#*++=====----::::::::::::::::::----------------
+---:::::::...::::::::::-----:::::-------:::---::.        .  .:-====---= :....  .:::..    .-#@@@@@@%%#*+++++==-:...  .   .         .+  :.  -+**+=-:-=******++=---::::.::::::......                .==++===--------------::::::----------------==-
+----:::::::....::::::::::::::::::::-::--:::::--==-:...  : .:.:::::.....          -=+=-:.=#@@@@@@@@@@@@%@@@%%%*=-:::. -=...      :.      .++==---==++****+++++++++==-:::..       ...                 .=======------------::::----------------====
+-::::::::::::...:::::::::::::::::::::::::::::----==--::.: .. ..........  .        -+++**%%%@@@@@%%#*++**#%%#*=-.-#*#=#..+. :.   .       =-:.:==-==+**********++++=====---:.         .                -=======----------------------=====---=====
+::::::::::::........:::::::::::::::::::::::::------===--:.  :..::::.     ..     .. -*###*****%@@@%##*+=-=-..-*+-.:.    :--=:.          -. .-=--=+***####*#**++====----:::....                      .===========------::-::----------------======
+::::::::::::..........:::::::....::::::::::::::------====-::    ..         .  .  .=%@@@%#+=+++*##*+++=--::   .---..:==++=-            .  .===+++**##*#***+++====----::::.                         -============-----------------------=====----=
+:::::::---:::::::......:::::::::::::::::::::::-:-------====--:.               . -%@@@@@@@%#***++++===:..       .-: .::.       .        .-==+++***+==--:::..                                     .-----===------------------------===---====-----
+:--------------::::::::::::::::::::::::::::------:::::---=====-.        ::::: .#@@@@@@@@@@@@%#**+-:::.   .  .:::   .        :*#%*-     ===++++=---++++*+++=-..                                 --------------------===--------======----==------
+-:-====---::::::::::--:::...:.:::::::::::--------:::::::-----===--.   .:-===++#%*+#%%@@@@@@@@@%#*+-:..:. ..      ::      .:+#%#%%%*.  :--=-:. :=******++===-----::..                         .::::----------------=----------========--=--------
+::-::-::::..:::::::::::::::.......:::::::::---------:::::---------:::    .-+#####****++*#%%%%####*++++=:-=-. .:--.     ::+-+%#%%%#%%%#***==.-*+==--:.              ...                      :::::::--:-------=========---==-==============---===
+::::::.........::::::::::---:...   ....... .......:::::::::--------:::.    :-=****++---:::-+++*=-.:=---=+*++=-:       -.-=.=*+#*#%@@@@@@%%*:..                       =-                   .:::::::::::--------========-==--======----==----=====
+:::::::::::::::::::::::-::::::::..  ..........:....:...:::::::--==+**+++=-%%%#%%%*++++-:.        -+*##*-..          .: :-  .*+*==*#%@@%%%+*:                         --:               .:::::.....::::------=====---=--=========----=----=======
+=-::::..::::::::::::-----::::::::.........................::..:=-::=****++++*%####**#####**=-::-*##+-:.     ..:-::... ..    :--:.::+**###::                           .::           .:----:::::::.:::::::-=======----===========-:------------=-
+===-::::::::::::-::-------------:::......::.................::::=+*+-==*%#*=-::-+**+*******+++==-:.  ..::   ::: :-...             .:==+*#:                  .---:       .:.      .:-------------:::::::::--=========+++++=+++----::--::::-------
+------::::::::::------=-------==-----::...::...:........    .:=+++***+*#%%@@+:  -=+==--. --..--  .. .:.                          ..+@@*+*+                 .-:--:         .:    :------==--------::::::::::------==+++++++++=--:::::::::--:-----
+-------.:::::::::::-------===--::.....:......::.......          :=+*++#%###%@%*=--=-=-::      .         ..                      :  %@@@#+#..            ..::-===.          .: .------------------:::::::::::::-======-===----=::::--------:----=
+--------:......     .......::::.......:.    ..:::.:...          . .-#%%###**##%@@%***=--..              ..                   . .  =#+-=*###%#=-:     .:.-:---=:.            : -------------------::-::::::::::=====---=-::::::::::-------:----=*
+---------:.....                .::....:.  ....:::..:.....         :*@@@@@#*===-::::::....   ..                                  =#+*+=*%%#%#@@%***-=#%+ .:---:              . -=-------------------------::::::-===---:..:..::::------:::-----==
+----------:.                  ........::. .....:::.:.......     -*@@@@@@@@@%##*+==:   .            .=+=-         . .:-++--.:   +@*=-:##==#*+==+-*@##%-.:  ..                  -=------------------------::::::.-===--:.:::::::--:------:::---=--
+------------                  .........::......:...::::..... .-#@@@@@@@@@@@@@%%#++*=--===-:      :=+-.           -*##+-:-+++=#%@#=+*#%##%%%%****=#@:  : ..  .                .--==-----------===-----:::-::::.-=+===-::::::::--:--::::::::-----=
+------------:. ..      ....   .:::::::::::.....:...:::::..:.-#%%%%###%%#%#%%%####*-::.:-:::-:   .:               --=++**-++=:#@@%%%@#*##%@@@@@#*..- ::.: . .                 -=---=------=====-----::::::...:-====+++=--:--::-:-----------------
+--------------.....   ........::::::::::::.....::.:::::::.:::::-+=-=+++++++=+++=--=-:.   ..--==-:-. .         .-===+**=-*%*  -+*#%%##%#*%%%%*=: .  :: . .                  .===---====----=-----::.:::::....-======---------:::---=--===--------
+---------------::..  ........::::::::::--:.::..:::::::::::=*#%@@@@@@@@@@@@@@@@%*==-.   :+==-+=. ...        :+#@%***#*=-#@@*. +@@%*++=*####*+-:::.-=:                     .-+===--=------:--::-::.  :::.....:==---::-:::-::::::----------------==
+----------------:  .::.  ....::::::::::--:::-::::::--::::=%@@@@@@@@@@@@@@@@@@@@@@#**++--...            .-*%@@@@*+*##=--##*:. -####++--+*++*=:   :..                    :-===-----=-----:::.:..    .::.....:-----------::::----=------------====+
+-----------------: ..   ....:::::::::::::-----:.:::--::::*%%@@@@@@@@@@@@@@@@@@@@@@@@@%*+-.:.         -*%@@@@@@@#++=-==:..::- %#**-+=+.:--=:..                     ..::-==-:-----:::::....        .:::....:+=------------------------=========+++
+::::::------------:::.  ::...::::::::::--------::::---::-%@@@@@@@@@@@@@@@@@@@%%##%####*+=-:.      .+#@@@@@@@@%%#*-.+=----+%*-#+=++=*+ *--.               :=---::::::::::...::::...              ::::..:::=============----------=============+++
+::::::------------====. .::..::----::----====---::---:::*@@@@@@@@@@@@@@@@@@%##***++++==-.      .-*%@@@%@@%%%###**==+:. :%@#*=+==-=.::-:                 =*===:..:.  .....::...  ......        .:::.:::::=*+++========----------============+=++=
+----------------======++-...::::.::---==========-:.::-:=#@@%%@@@@@@@@@@%%#*+=++*++==-::.     .+%@@@%%%%##**++=-::. . . -@%##...-= .:.                :-====-...-=-    =:::. ...:::::::.......:-::.:::::=++++++=====++===========+======++=++++++
+:------------=====++===+=:.::.:: :--..-==++++-:.      .+%%%%%%@@@@@@@%##**+==-=++-::.      .+@@@@%##*+=-:...           *@%%=..=+.:-                 .:. :*+==+*##*.   --::..::-::-:::::::...---:::::--=++++++++=+++++++++=============+++=++++++
+------====-=======+++++++=::=-:.-=.. :.=++=:.  :      .*####%%%%%%%%%#*+**+==*##+=:       -@@@@%##*=--.                ...    ..-:                 ... :--:--:-:.     =-::--------:::----::---::::---=++++++++======+==================++=++++++
+---------=======+++++++***+--: ..   :: .*- .          :*++**##%%%%#%%%%#####%%##+=:       *@%@##*+-:.                   ...:::-                  .:..            ---=*+=--==--===--=++=------::::----=++=====----==-====-----==========+++====++
+---:-----==-====++++++*+-:...-:       :.#.            .===++*#%@@@@@@%##***++++++-:       -%%%*+==+=:.          :===*+*+#%%+:                  ...           :--++:++++******+++==++++======-:::-----====----------=====----=====-==============
+------==+======++++++*-  .:-=:          :.:..     .    :-:-=+*%@@%%%***+==-::-----.      .--***==+****+:        :#*****=+=.                   .:            .::-:    . ..::..:-==+**+++++=-----=====================+===========================
+===---== -=-++++**+*+:    ..             .=*###****+=-:.:=*%@%@@@##***++=-:              :-=:=+*#%%%%%%#*-.  .:- .:.                          . ....                           -=:.:-==+++=====++=+++++++=+===============++==============++++++
+**+==-:-:-:.+**++**=                     :=*##%%@@@%@@@%##%@@@@@%#**++===:.             :++#+.:*##%%%%%%#*=: ++**                          ..:==-.  .-=++++=----::.             ::.  .--.:-+++++++********++====================================
+++=*#--=:--+++++*+.           ::     :+=. .-+####%%##%%@@@%%%%%##*+----.                +%@+**.:**###%%%#*+=. -+#:                       .-+**+.  =#@@@@@@@%%##*++=-::. ..            ::  . +++***+++++++++================---------------======
+=-**..+= -*=++*=:        :=-:==--=+:   .==:--:-=**##*+*++***+#+*=:-   :==-.           :*%@@%=:. .=+++*****+=:  :**                     .+#*+=:  +@@@@@@@@@@@%##**++=--:::               . -- ..-*#*++++++++=========---------------------==----=
+-:#-.. :..*++=:        :+*=:=*:=++-   .: ..:+*=:..:-=--:.====-*:*     =+:.           .*%%%@@#=:.  :---=====-::  :--                  .+#*=:.  .%@@@@@@@@@@@@%%##***+==--.   .             ..    .-**++++++=+++=======================--==++==-==</pre><pre class="title" aria-hidden="true">    _     ____   ____    ___   _      _   _  _____  _____ 
+   / \   | __ ) / ___|  / _ \ | |    | | | ||_   _|| ____|
+  / _ \  |  _ \ \___ \ | | | || |    | | | |  | |  |  _|  
+ / ___ \ | |_) | ___) || |_| || |___ | |_| |  | |  | |___ 
+/_/   \_\|____/ |____/  \___/ |_____| \___/   |_|  |_____|</pre></header>
+<h1 class="sr">ABSOLUTE</h1>
+<p>Configuración completa para CLIs de agentes de terminal (Claude Code primero; Codex sin verificar): skills, hooks, reglas, agentes y un MCP de memoria. Herramientas preestablecidas para el trabajo habitual: fixes, features y PRs.</p>
+<p>Esencia: todo resumido y comprimido, cifrado, con memoria constante, formato estricto y continuo, y uso sencillo.</p>
+<h2>Qué ofrece</h2>
+<ul>
+<li><b>Memoria cifrada:</b> cada conversación se guarda en una base SQLite cifrada (AES-256-GCM sobre gzip, una tabla por sesión). La captura la hacen los hooks; la consulta, el MCP <code>absolute-database</code>.</li>
+<li><b>Lista de tareas y panel local:</b> las tareas viven en la base cifrada y un panel en localhost las muestra en vivo.</li>
+<li><b>Inicio guiado:</b> una entrevista arma el GOAL (objetivo, alcance, skills, agentes, modelo, effort, subagentes, ultracode) y <code>absolute-architect</code> genera el plan.</li>
+<li><b>Flujo único:</b> plan, feat, review, fix, pr. Los tests corren tras cada unidad.</li>
+<li><b>Compact con formato ABSOLUTE/1</b> y mapa del repo al iniciar.</li>
+<li><b>Recordatorios periódicos.</b></li>
+<li><b>Guardia de secretos:</b> un hook bloquea los mensajes con datos sensibles en crudo (claves, tokens, contraseñas), los cifra en una bóveda local y te avisa con una copia enmascarada para reenviar.</li>
+<li><b>6 agentes, 12 skills y 11 reglas</b>, más el manual de uso y esta presentación en PDF: <code>docs/absolute-flow.pdf</code>, <code>docs/presentacion.pdf</code>.</li>
+</ul>
+<h2>Reglas del agente</h2>
+<ol>
+<li><b>Cifrar antes de actuar.</b> Todo dato del usuario, chat, input y output se cifra antes de leerse, escribirse o enviarse, y permanece privado y cifrado. La clave es un archivo con modo 0600 en <code>ABSOLUTE_HOME</code>.</li>
+<li><b>Aplicar la esencia ABSOLUTE.</b> Skills, hooks, agentes y reglas van resumidos y comprimidos, en formato ABSOLUTE/1.</li>
+<li><b>Simplificar.</b> Cada tarea, con el menor número de comandos, skills y reglas.</li>
+<li><b>Mantener el ecosistema limpio.</b> Solo la configuración de absolute-agent.</li>
+<li><b>Respetar la estructura.</b> Un <code>absolute.md</code> en la raíz y una carpeta por tipo: <code>agents/</code>, <code>hooks/</code>, <code>lib/</code>, <code>mcp/</code>, <code>rules/</code>, <code>setup/</code>, <code>skills/</code>, <code>tests/</code>, <code>web/</code>.</li>
+<li><b>Testear siempre.</b> Tests tras cada feat o fix, antes de pasar a la siguiente unidad.</li>
+<li><b>Todo pasa por la lista de tareas.</b> El trabajo se registra y se consulta en la base cifrada, no en el contexto.</li>
+<li><b>No mandar secretos en crudo.</b> Ningún dato sensible viaja en el chat sin cifrar: el hook <code>absolute-guard</code> lo bloquea, lo cifra y avisa antes de que el agente lo vea.</li>
+</ol>
+<h2>Verificación</h2>
+<p>Verificado de verdad (carpetas temporales, ejecutor y <code>claude</code> simulados; nada toca <code>~/.claude</code>, <code>~/.claude.json</code> ni <code>~/.absolute</code>):</p>
+<ul>
+<li><code>node --test tests/</code> cubre crypto, store, tasks, config, los seis hooks, el MCP (9 tools por stdio), el panel, el instalador y el diagnóstico.</li>
+<li><code>setup/doctor.mjs</code> sobre una instalación hecha por el instalador real en un home temporal: hooks registrados con rutas existentes, límite de contexto, archivos copiados, handshake del MCP (9 tools en menos de 5 s) y panel en 127.0.0.1. Casos que fallan, probados: clon movido, hook ausente, JSON ilegible, clave 0644, clave ausente con base presente, clave incorrecta, <code>config.json</code> inválido, MCP registrado sin conectar. Casos que avisan: sin memoria, sin límite en <code>env</code>, sin binario <code>claude</code> o con el runner fallando. MCP ausente de la lista con el binario funcionando es FALLA.</li>
+</ul>
+<p>Verificado con clientes reales en v1.1.0, antes de la guardia de secretos (<code>HOME</code> y <code>ABSOLUTE_HOME</code> temporales, tu <code>~/.claude.json</code> intacto):</p>
+<ul>
+<li>Instalador en un terminal real (pty): flujo completo; deja 6 agents, 10 rules, 12 skills, hooks de los 5 eventos y <code>env</code> con el límite y los minutos.</li>
+<li><code>claude mcp list</code> (cliente real de Claude Code): <code>absolute-database ✔ Connected</code>.</li>
+<li><code>setup/doctor.mjs</code> sobre esa instalación: 18 OK, 1 aviso (sin memoria todavía), 0 fallas.</li>
+<li><code>claude -p</code> con los hooks instalados: el modelo recibió el prompt <code>ABSOLUTE INIT</code>, el enlace del panel y el mapa del repo (<code>inferido: Node ESM</code>) por <code>additionalContext</code>; el hook de captura guardó el prompt y la respuesta leyendo el transcript real; el mapa quedó en la base cifrada.</li>
+<li>Panel real: una tarea agregada, leída por HTTP, completada con POST y vista después; sin token responde 403; la página no contiene <code>innerHTML</code>.</li>
+<li>Suite actual, con la guardia de secretos y el tema negro del panel: 225 de 225.</li>
+</ul>
+<p>Sin verificar: sesión interactiva larga con compactación real; Codex (hooks.json, MCP en <code>config.toml</code>, agents en TOML).</p>
+<h2>Instalación</h2>
+<p>Pasos y opciones en el <a href="README.md">README</a>. Requiere Node 22.5 o superior y no tiene dependencias.</p>
+<h2>Licencia</h2>
+<p>MIT. Ver <a href="LICENSE">LICENSE</a>.</p>
+</section>
+</body>
+</html>

@@ -7,6 +7,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { chmodSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LOGO, TITLE } from '../lib/absolute-brand.mjs';
 import { absoluteHome } from '../lib/absolute-crypto.mjs';
 import { cwdHash, openStore } from '../lib/absolute-store.mjs';
 import { listTasks, summary, updateTask } from '../lib/absolute-tasks.mjs';
@@ -39,17 +40,20 @@ function writeState(file, state) {
 }
 
 const CSS = `
-:root{color-scheme:light dark;--bg:#f6f7f9;--fg:#15181d;--mut:#5d6672;--card:#fff;--line:#dde1e7;--acc:#2f6fed;--ok:#1d8a4e;--warn:#b7791f;--bad:#c53030}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--fg:#e8eaee;--mut:#9aa3b0;--card:#181b21;--line:#2a2f38;--acc:#6f9bff;--ok:#4cc486;--warn:#e0a53b;--bad:#f27474}}
+:root{color-scheme:dark;--bg:#000;--fg:#fff;--mut:#bdbdbd;--card:#000;--line:#6b6b6b;--acc:#fff;--ok:#fff;--warn:#fff;--bad:#fff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 "Liberation Mono","DejaVu Sans Mono",ui-monospace,monospace}
+.brand{overflow:hidden;margin:0 0 16px}
+.brand pre{margin:0;font:inherit;white-space:pre}
+.brand .logo{font-size:6px;line-height:6px;margin-bottom:10px}
+.brand .title{font-size:11px;line-height:1.1}
 main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
 h1{font-size:1.25rem;margin:0 0 2px}
 .sub{color:var(--mut);font-size:.85rem;margin:0 0 14px}
 .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
 .bar>i{display:block;height:100%;width:0;background:var(--ok);transition:width .4s ease}
 #prog{margin:6px 0 18px;font-weight:600}
-#banner{background:var(--bad);color:#fff;padding:8px 12px;border-radius:8px;margin-bottom:12px}
+#banner{background:#fff;color:#000;padding:8px 12px;border-radius:8px;margin-bottom:12px}
 #banner[hidden]{display:none}
 ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
@@ -173,6 +177,7 @@ const page = (nonce) => `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ABSOLUTE panel</title><style nonce="${nonce}">${CSS}</style></head>
 <body><main>
+<header class="brand" aria-label="ABSOLUTE"><pre class="logo" aria-hidden="true">${LOGO}</pre><pre class="title" aria-hidden="true">${TITLE.join('\n')}</pre></header>
 <h1 id="proj">…</h1><p class="sub">Lista de tareas activa · se actualiza sola</p>
 <div id="bar" class="bar" role="progressbar" aria-label="Tareas hechas" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i id="fill"></i></div>
 <div id="prog" aria-live="polite">0/0 hechas</div>
@@ -193,6 +198,7 @@ export async function createPanel({ dir = absoluteHome(), cwd = process.cwd(), t
 
   function send(res, status, type, body) {
     const nonce = randomBytes(16).toString('base64');
+    const out = typeof body === 'function' ? body(nonce) : body; // before writeHead: a throwing page must not leave headers sent
     res.writeHead(status, {
       'Content-Type': `${type}; charset=utf-8`,
       'Cache-Control': 'no-store',
@@ -200,7 +206,7 @@ export async function createPanel({ dir = absoluteHome(), cwd = process.cwd(), t
       'Referrer-Policy': 'no-referrer',
       'Content-Security-Policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'`,
     });
-    res.end(typeof body === 'function' ? body(nonce) : body);
+    res.end(out);
   }
   const json = (res, status, obj) => send(res, status, 'application/json', JSON.stringify(obj));
 

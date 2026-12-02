@@ -2,7 +2,7 @@
 
 <p align="center"><img src="docs/logo.png" alt="ABSOLUTE: logo ASCII: Napoleón cruzando los Alpes" width="720"></p>
 
-Presentación del proyecto: [presentacion.md](presentacion.md)
+Presentación del proyecto: [presentacion.md](presentacion.md) ([PDF](docs/presentacion.pdf)) · Manual de uso: [PDF](docs/absolute-flow.pdf)
 
 ## Instalación
 
@@ -72,7 +72,7 @@ Se invocan con `/nombre` o las usa el agente solo según su descripción.
 
 ### Reglas siempre activas
 
-Resumido (`caveman`), formato ABSOLUTE/1 (`output`), cifrado (`hash`), memoria (`memory`), flujos (`workflow`), un agente por tarea (`multiagent`, `role`), mapa del repo antes de leer archivos (`map`), tests siempre (`test`) y todo por la lista de tareas (`task`).
+Resumido (`caveman`), formato ABSOLUTE/1 (`output`), cifrado (`hash`), sin secretos en crudo en el chat (`secrets`, con el hook `guard` que los bloquea y los cifra), memoria (`memory`), flujos (`workflow`), un agente por tarea (`multiagent`, `role`), mapa del repo antes de leer archivos (`map`), tests siempre (`test`) y todo por la lista de tareas (`task`).
 
 ### Herramientas de la base (MCP `absolute-database`)
 
@@ -101,7 +101,7 @@ Qué comprueba:
 - Node 22.5 o superior y `node:sqlite`.
 - Carpeta de datos escribible; clave con permisos 600 y 32 bytes; la base abre y descifra una fila (aviso si aún no hay memoria; falla si la base existe y falta la clave o no descifra).
 - `config.json` válido.
-- `settings.json` (o `hooks.json` en Codex) legible, con los hooks de `PreCompact`, `PostCompact`, `SessionStart` (resume, initializing, graph), `UserPromptSubmit` y `Stop` (capture), y cada script de esos comandos existente en disco (detecta un clon movido o borrado).
+- `settings.json` (o `hooks.json` en Codex) legible, con los hooks de `PreCompact`, `PostCompact`, `SessionStart` (resume, initializing, graph), `UserPromptSubmit` (guard, capture) y `Stop` (capture), y cada script de esos comandos existente en disco (detecta un clon movido o borrado).
 - `CLAUDE_CODE_AUTO_COMPACT_WINDOW` presente y >= 100000 (aviso si falta; falla si es menor).
 - Agents, rules y skills copiados en `~/.claude` (aviso si no hay ninguno).
 - MCP (solo Claude Code): `claude mcp list` debe mostrar `absolute-database` conectado (aviso si no existe el binario `claude` o falla al ejecutarse; falla si no aparece o aparece sin conectar).

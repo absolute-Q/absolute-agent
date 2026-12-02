@@ -12,7 +12,8 @@ Esencia: todo resumido y comprimido, cifrado, con memoria constante, formato est
 - **Flujo único:** plan, feat, review, fix, pr. Los tests corren tras cada unidad.
 - **Compact con formato ABSOLUTE/1** y mapa del repo al iniciar.
 - **Recordatorios periódicos.**
-- **6 agentes, 12 skills y 10 reglas**, más la guía de uso en PDF: `docs/absolute-flow.pdf`.
+- **Guardia de secretos:** un hook bloquea los mensajes con datos sensibles en crudo (claves, tokens, contraseñas), los cifra en una bóveda local y te avisa con una copia enmascarada para reenviar.
+- **6 agentes, 12 skills y 11 reglas**, más el manual de uso y esta presentación en PDF: `docs/absolute-flow.pdf`, `docs/presentacion.pdf`.
 
 ## Reglas del agente
 
@@ -23,20 +24,21 @@ Esencia: todo resumido y comprimido, cifrado, con memoria constante, formato est
 5. **Respetar la estructura.** Un `absolute.md` en la raíz y una carpeta por tipo: `agents/`, `hooks/`, `lib/`, `mcp/`, `rules/`, `setup/`, `skills/`, `tests/`, `web/`.
 6. **Testear siempre.** Tests tras cada feat o fix, antes de pasar a la siguiente unidad.
 7. **Todo pasa por la lista de tareas.** El trabajo se registra y se consulta en la base cifrada, no en el contexto.
+8. **No mandar secretos en crudo.** Ningún dato sensible viaja en el chat sin cifrar: el hook `absolute-guard` lo bloquea, lo cifra y avisa antes de que el agente lo vea.
 
 ## Verificación
 
 Verificado de verdad (carpetas temporales, ejecutor y `claude` simulados; nada toca `~/.claude`, `~/.claude.json` ni `~/.absolute`):
-- `node --test tests/` cubre crypto, store, tasks, config, los cinco hooks, el MCP (9 tools por stdio), el panel, el instalador y el diagnóstico.
+- `node --test tests/` cubre crypto, store, tasks, config, los seis hooks, el MCP (9 tools por stdio), el panel, el instalador y el diagnóstico.
 - `setup/doctor.mjs` sobre una instalación hecha por el instalador real en un home temporal: hooks registrados con rutas existentes, límite de contexto, archivos copiados, handshake del MCP (9 tools en menos de 5 s) y panel en 127.0.0.1. Casos que fallan, probados: clon movido, hook ausente, JSON ilegible, clave 0644, clave ausente con base presente, clave incorrecta, `config.json` inválido, MCP registrado sin conectar. Casos que avisan: sin memoria, sin límite en `env`, sin binario `claude` o con el runner fallando. MCP ausente de la lista con el binario funcionando es FALLA.
 
-Verificado con clientes reales (`HOME` y `ABSOLUTE_HOME` temporales, tu `~/.claude.json` intacto):
+Verificado con clientes reales en v1.1.0, antes de la guardia de secretos (`HOME` y `ABSOLUTE_HOME` temporales, tu `~/.claude.json` intacto):
 - Instalador en un terminal real (pty): flujo completo; deja 6 agents, 10 rules, 12 skills, hooks de los 5 eventos y `env` con el límite y los minutos.
 - `claude mcp list` (cliente real de Claude Code): `absolute-database ✔ Connected`.
 - `setup/doctor.mjs` sobre esa instalación: 18 OK, 1 aviso (sin memoria todavía), 0 fallas.
 - `claude -p` con los hooks instalados: el modelo recibió el prompt `ABSOLUTE INIT`, el enlace del panel y el mapa del repo (`inferido: Node ESM`) por `additionalContext`; el hook de captura guardó el prompt y la respuesta leyendo el transcript real; el mapa quedó en la base cifrada.
 - Panel real: una tarea agregada, leída por HTTP, completada con POST y vista después; sin token responde 403; la página no contiene `innerHTML`.
-- Suite: 209 de 209.
+- Suite actual, con la guardia de secretos y el tema negro del panel: 225 de 225.
 
 Sin verificar: sesión interactiva larga con compactación real; Codex (hooks.json, MCP en `config.toml`, agents en TOML).
 
