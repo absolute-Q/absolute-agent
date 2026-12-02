@@ -390,3 +390,60 @@ test('mergeHooks owns exactly the manifest basenames plus the historical ABSOLUT
   const out = mergeHooks(existing, { Stop: [{ hooks: [{ type: 'command', command: 'node "/y/hooks/absolute-newhook.mjs"' }] }] });
   assert.deepEqual(out.Stop.map((g) => g.hooks[0].command), ['node "/x/hooks/absolute-lint.mjs"', 'node "/y/hooks/absolute-newhook.mjs"']);
 });
+
+// Clean install: wipe on Claude Code also disables plugins and removes foreign user-scope MCP servers.
+async function withClaudeJson(fx, extra = {}) {
+  await writeFile(join(fx.cfg, 'settings.json'), JSON.stringify({ theme: 'dark', enabledPlugins: { 'p@m': true, 'q@m': true } }));
+  await writeFile(join(fx.home, '.claude.json'), JSON.stringify({ userID: 'u', mcpServers: { ext1: { command: 'a' }, 'absolute-database': { command: 'b' }, ext2: { command: 'c' } }, ...extra }));
+}
+const removed = (run) => run.calls.filter(([, a]) => a[0] === 'mcp' && a[1] === 'remove').map(([, a]) => a.at(-1));
+
+test('clean install: wipe backs up settings and .claude.json, disables plugins, removes foreign MCP servers', async () => {
+  const fx = await fixture();
+  await withClaudeJson(fx);
+  const run = fakeRun();
+  const backup = await go(fx, { categories: ['agents'], wipe: true, runCommand: run });
+  const s = await readSettings(fx);
+  assert.deepEqual(s.enabledPlugins, {});
+  assert.equal(s.theme, 'dark');
+  assert.deepEqual(removed(run), ['ext1', 'ext2']);
+  assert.ok(run.calls.every(([c, a]) => c === 'claude' && a.includes('--scope') && a.includes('user') || a[1] !== 'remove'));
+  assert.deepEqual(JSON.parse(await readFile(join(backup, 'settings.json'), 'utf8')).enabledPlugins, { 'p@m': true, 'q@m': true });
+  assert.equal(JSON.parse(await readFile(join(backup, '.claude.json'), 'utf8')).mcpServers.ext1.command, 'a');
+});
+
+test('clean install is off without wipe and for Codex', async () => {
+  const fx = await fixture();
+  await withClaudeJson(fx);
+  const run = fakeRun();
+  await go(fx, { categories: ['agents'], wipe: false, runCommand: run });
+  assert.deepEqual((await readSettings(fx)).enabledPlugins, { 'p@m': true, 'q@m': true });
+  assert.deepEqual(removed(run), []);
+  await go(fx, { target: 'Codex', categories: ['agents'], wipe: true, runCommand: run });
+  assert.deepEqual(removed(run), []);
+});
+
+test('clean install aborts before deleting when .claude.json is unreadable', async () => {
+  const fx = await fixture();
+  await withClaudeJson(fx);
+  await writeFile(join(fx.home, '.claude.json'), '{ not json');
+  await assert.rejects(go(fx, { categories: ['agents'], wipe: true }), /No se tocó nada/);
+  assert.equal(await readFile(join(fx.cfg, 'agents', 'ext.md'), 'utf8'), 'external');
+  assert.deepEqual((await readSettings(fx)).enabledPlugins, { 'p@m': true, 'q@m': true });
+});
+
+test('clean install keeps going and reports when a server cannot be removed', async () => {
+  const fx = await fixture();
+  await withClaudeJson(fx);
+  const log = quiet();
+  const run = (cmd, args) => (args[1] === 'remove' && args.at(-1) === 'ext1' ? { status: 1, stdout: '', stderr: 'boom' } : { status: 0, stdout: '', stderr: '' });
+  await go(fx, { categories: ['agents'], wipe: true, runCommand: run, log });
+  assert.match(log.lines.join('\n'), /ext1.*boom/s);
+});
+
+test('describeInstall announces plugins and MCP cleanup only for a Claude Code wipe', () => {
+  const base = { categories: ['agents'], home: '/h', source: '/r', absoluteDir: '/a' };
+  assert.match(describeInstall({ ...base, target: CLAUDE, wipe: true }).join('\n'), /plugins.*MCP/is);
+  assert.doesNotMatch(describeInstall({ ...base, target: CLAUDE, wipe: false }).join('\n'), /plugins/i);
+  assert.doesNotMatch(describeInstall({ ...base, target: 'Codex', wipe: true }).join('\n'), /plugins/i);
+});

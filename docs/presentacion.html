@@ -148,7 +148,7 @@ section:first-of-type { break-after:auto; }
 <li><b>Cifrar antes de actuar.</b> Todo dato del usuario, chat, input y output se cifra antes de leerse, escribirse o enviarse, y permanece privado y cifrado. La clave es un archivo con modo 0600 en <code>ABSOLUTE_HOME</code>.</li>
 <li><b>Aplicar la esencia ABSOLUTE.</b> Skills, hooks, agentes y reglas van resumidos y comprimidos, en formato ABSOLUTE/1.</li>
 <li><b>Simplificar.</b> Cada tarea, con el menor número de comandos, skills y reglas.</li>
-<li><b>Mantener el ecosistema limpio.</b> Solo la configuración de absolute-agent.</li>
+<li><b>Mantener el ecosistema limpio.</b> Solo la configuración de absolute-agent. Si lo eliges, el instalador desactiva los plugins y quita los MCP ajenos de Claude Code, con copia de seguridad previa.</li>
 <li><b>Respetar la estructura.</b> Un <code>absolute.md</code> en la raíz y una carpeta por tipo: <code>agents/</code>, <code>hooks/</code>, <code>lib/</code>, <code>mcp/</code>, <code>rules/</code>, <code>setup/</code>, <code>skills/</code>, <code>tests/</code>, <code>web/</code>.</li>
 <li><b>Testear siempre.</b> Tests tras cada feat o fix, antes de pasar a la siguiente unidad.</li>
 <li><b>Todo pasa por la lista de tareas.</b> El trabajo se registra y se consulta en la base cifrada, no en el contexto.</li>
@@ -167,7 +167,7 @@ section:first-of-type { break-after:auto; }
 <li><code>setup/doctor.mjs</code> sobre esa instalación: 18 OK, 1 aviso (sin memoria todavía), 0 fallas.</li>
 <li><code>claude -p</code> con los hooks instalados: el modelo recibió el prompt <code>ABSOLUTE INIT</code>, el enlace del panel y el mapa del repo (<code>inferido: Node ESM</code>) por <code>additionalContext</code>; el hook de captura guardó el prompt y la respuesta leyendo el transcript real; el mapa quedó en la base cifrada.</li>
 <li>Panel real: una tarea agregada, leída por HTTP, completada con POST y vista después; sin token responde 403; la página no contiene <code>innerHTML</code>.</li>
-<li>Suite actual, con la guardia de secretos y el tema negro del panel: 225 de 225.</li>
+<li>Suite actual, con la guardia de secretos, el tema negro del panel y el instalador limpio: 230 de 230.</li>
 </ul>
 <p>Sin verificar: sesión interactiva larga con compactación real; Codex (hooks.json, MCP en <code>config.toml</code>, agents en TOML).</p>
 <h2>Instalación</h2>

@@ -20,7 +20,7 @@ Esencia: todo resumido y comprimido, cifrado, con memoria constante, formato est
 1. **Cifrar antes de actuar.** Todo dato del usuario, chat, input y output se cifra antes de leerse, escribirse o enviarse, y permanece privado y cifrado. La clave es un archivo con modo 0600 en `ABSOLUTE_HOME`.
 2. **Aplicar la esencia ABSOLUTE.** Skills, hooks, agentes y reglas van resumidos y comprimidos, en formato ABSOLUTE/1.
 3. **Simplificar.** Cada tarea, con el menor número de comandos, skills y reglas.
-4. **Mantener el ecosistema limpio.** Solo la configuración de absolute-agent.
+4. **Mantener el ecosistema limpio.** Solo la configuración de absolute-agent. Si lo eliges, el instalador desactiva los plugins y quita los MCP ajenos de Claude Code, con copia de seguridad previa.
 5. **Respetar la estructura.** Un `absolute.md` en la raíz y una carpeta por tipo: `agents/`, `hooks/`, `lib/`, `mcp/`, `rules/`, `setup/`, `skills/`, `tests/`, `web/`.
 6. **Testear siempre.** Tests tras cada feat o fix, antes de pasar a la siguiente unidad.
 7. **Todo pasa por la lista de tareas.** El trabajo se registra y se consulta en la base cifrada, no en el contexto.
@@ -38,7 +38,7 @@ Verificado con clientes reales en v1.1.0, antes de la guardia de secretos (`HOME
 - `setup/doctor.mjs` sobre esa instalación: 18 OK, 1 aviso (sin memoria todavía), 0 fallas.
 - `claude -p` con los hooks instalados: el modelo recibió el prompt `ABSOLUTE INIT`, el enlace del panel y el mapa del repo (`inferido: Node ESM`) por `additionalContext`; el hook de captura guardó el prompt y la respuesta leyendo el transcript real; el mapa quedó en la base cifrada.
 - Panel real: una tarea agregada, leída por HTTP, completada con POST y vista después; sin token responde 403; la página no contiene `innerHTML`.
-- Suite actual, con la guardia de secretos y el tema negro del panel: 225 de 225.
+- Suite actual, con la guardia de secretos, el tema negro del panel y el instalador limpio: 230 de 230.
 
 Sin verificar: sesión interactiva larga con compactación real; Codex (hooks.json, MCP en `config.toml`, agents en TOML).
 

@@ -100,6 +100,10 @@ export function describeInstall({ target, categories, wipe = false, contextLimit
   if (claude && reminderMinutes) lines.push(`Configurar ${join(cfg, 'settings.json')} env ABSOLUTE_REMINDER_MINUTES=${reminderMinutes}`);
   if (contextLimit || reminderMinutes) lines.push(`Escribir ${join(absoluteDir, 'config.json')}: ${JSON.stringify({ contextLimit, reminderMinutes })}`);
   if (wipe) lines.push(`Se eliminará el contenido actual de: ${categories.filter((c) => COPIED.includes(c)).join(', ') || '(nada)'}${categories.includes('hooks') ? ` y los hooks de ${HOOKS_FILE[target]}` : ''}.`);
+  if (wipe && claude) {
+    lines.push(`Limpieza total: se desactivan los plugins de ${join(cfg, 'settings.json')} (enabledPlugins) y se quitan los servidores MCP de usuario de ${join(home, '.claude.json')} salvo ${MCP_NAME} (claude mcp remove --scope user).`);
+    lines.push(`Copia de seguridad previa de ${join(cfg, 'settings.json')} y ${join(home, '.claude.json')}.`);
+  }
   return lines;
 }
 
@@ -134,10 +138,17 @@ export async function install({
     }
   }
 
-  const touchSettings = withHooks || withEnv;
+  // Clean install (wipe on Claude Code): also disable plugins and drop foreign user-scope MCP servers.
+  const clean = wipe && claude;
+  const claudeJsonPath = join(home, '.claude.json');
+  const claudeJson = clean ? ((await readJson(claudeJsonPath)) ?? {}) : null;
+  if (clean && !(isObj(claudeJson) && (claudeJson.mcpServers === undefined || isObj(claudeJson.mcpServers)))) throw stop(`Estructura inválida en ${claudeJsonPath}.`);
+  const foreignMcp = clean ? Object.keys(claudeJson.mcpServers ?? {}).filter((n) => n !== MCP_NAME) : [];
+
+  const touchSettings = withHooks || withEnv || clean;
   const settings = touchSettings ? ((await readJson(hooksPath)) ?? {}) : null;
   const manifest = withHooks ? await readJson(join(source, 'hooks', 'hooks.json')) : null;
-  if (touchSettings && !(isObj(settings) && validHooks(settings.hooks) && (settings.env === undefined || isObj(settings.env)))) {
+  if (touchSettings && !(isObj(settings) && validHooks(settings.hooks) && (settings.env === undefined || isObj(settings.env)) && (!clean || settings.enabledPlugins === undefined || isObj(settings.enabledPlugins)))) {
     throw stop(`Estructura inválida en ${hooksPath}.`);
   }
   if (withHooks && manifest && !(isObj(manifest) && validHooks(manifest.hooks))) throw stop('Estructura de hooks inválida en el hooks.json del repositorio.');
@@ -153,7 +164,7 @@ export async function install({
     await backupPath(p, join(backup, relative(cfg, p)));
   }
   // `claude mcp add` edits ~/.claude.json outside the config dir.
-  if (withMcp && claude) await cp(join(home, '.claude.json'), join(backup, '.claude.json')).catch((e) => { if (e.code !== 'ENOENT') throw e; });
+  if ((withMcp || clean) && claude) await cp(claudeJsonPath, join(backup, '.claude.json')).catch((e) => { if (e.code !== 'ENOENT') throw e; });
 
   for (const c of categories.filter((x) => COPIED.includes(x))) {
     const to = join(cfg, c);
@@ -166,10 +177,17 @@ export async function install({
     const next = { ...settings };
     if (withHooks) next.hooks = mergeHooks(wipe ? {} : settings.hooks, incoming);
     if (withEnv) next.env = { ...settings.env, ...env };
+    if (clean && settings.enabledPlugins !== undefined) next.enabledPlugins = {};
     await mkdir(cfg, { recursive: true });
     await writeFile(hooksPath, JSON.stringify(next, null, 2) + '\n');
   }
   if (config) writeConfig(absoluteDir, config);
+
+  for (const name of foreignMcp) {
+    const r = runCommand('claude', ['mcp', 'remove', '--scope', 'user', name]);
+    if (r?.status === 0) log(`MCP ${name} eliminado.`);
+    else log(`No se pudo eliminar el MCP ${name} (${r?.error?.message ?? (`${r?.stdout ?? ''}${r?.stderr ?? ''}`.trim() || `código ${r?.status}`)}). Hazlo a mano: claude mcp remove --scope user ${name}`);
+  }
 
   if (withMcp) {
     if (!claude) {
@@ -235,7 +253,7 @@ async function main() {
   const contextLimit = target === 'Claude Code' ? await ask('Límite de contexto para compactar (tokens)', CONTEXT_LIMITS) : undefined;
   const reminderMinutes = categories.includes('hooks') || categories.includes('mcp') ? await ask('Minutos entre recordatorios', REMINDER_MINUTES) : undefined;
   const wipe = (await pick(
-    '¿Eliminar la configuración externa existente de las categorías elegidas? Se hace una copia de seguridad antes.',
+    '¿Eliminar la configuración externa existente (categorías elegidas y, en Claude Code, plugins y servidores MCP ajenos)? Se hace una copia de seguridad antes.',
     ['No, conservarla', 'Sí, eliminarla'],
   )).startsWith('Sí');
   console.log(describeInstall({ target, categories, wipe, contextLimit, reminderMinutes }).join('\n'));
