@@ -17,7 +17,7 @@ Configuration for terminal agent CLIs (Claude Code first). Essence: everything s
 - `lib/`: absolute-crypto, absolute-store, absolute-tasks, absolute-config.
 - `setup/`: `install.mjs`, guided installer.
 - `tests/`: `node --test tests/`.
-- Docs: `README.md`, `goal.md`, `rules.md`, `plan.md`, `plan.brief.md`.
+- Docs: `README.md`, `presentacion.md`.
 
 ## How to use
 
