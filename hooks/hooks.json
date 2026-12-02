@@ -56,6 +56,11 @@
         "hooks": [
           {
             "type": "command",
+            "command": "node \"{{ROOT}}/hooks/absolute-guard.mjs\"",
+            "timeout": 15
+          },
+          {
+            "type": "command",
             "command": "node \"{{ROOT}}/hooks/absolute-capture.mjs\"",
             "timeout": 15
           }

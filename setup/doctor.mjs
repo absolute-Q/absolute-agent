@@ -20,7 +20,7 @@ const HOOKS_FILE = { claude: 'settings.json', codex: 'hooks.json' };
 const EXPECTED_HOOKS = [
   ['PreCompact', 'absolute-compact'], ['PostCompact', 'absolute-compact'],
   ['SessionStart', 'absolute-resume'], ['SessionStart', 'absolute-initializing'], ['SessionStart', 'absolute-graph'],
-  ['UserPromptSubmit', 'absolute-capture'], ['Stop', 'absolute-capture'],
+  ['UserPromptSubmit', 'absolute-guard'], ['UserPromptSubmit', 'absolute-capture'], ['Stop', 'absolute-capture'],
 ];
 
 const exists = (p) => access(p).then(() => true, () => false);

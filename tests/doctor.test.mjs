@@ -36,12 +36,12 @@ const by = (report, prefix) => report.checks.filter((c) => c.name.startsWith(pre
 const editSettings = async (fx, fn) => writeFile(fx.settings, JSON.stringify(fn(JSON.parse(await readFile(fx.settings, 'utf8')))));
 const clean = (fx) => rm(fx.dir, { recursive: true, force: true });
 
-test('healthy install: no failures, 7 hooks ok, MCP and panel probes ok', async () => {
+test('healthy install: no failures, 8 hooks ok, MCP and panel probes ok', async () => {
   const fx = await healthy();
   const r = await fx.run();
   assert.equal(r.ok, true, formatReport(r));
   assert.equal(r.checks.filter((c) => c.status === 'fail').length, 0);
-  assert.equal(by(r, 'Hook ').filter((c) => c.status === 'ok').length, 7);
+  assert.equal(by(r, 'Hook ').filter((c) => c.status === 'ok').length, 8);
   for (const n of ['Node', 'Límite de contexto', 'MCP registrado', 'MCP handshake', 'Panel']) assert.equal(by(r, n)[0].status, 'ok', n);
   assert.match(by(r, 'MCP handshake')[0].detail, /9 herramientas/);
   assert.equal(by(r, 'Memoria')[0].status, 'warn'); // no memory yet
@@ -66,6 +66,15 @@ test('with memory: opens the db and decrypts a sample row', async () => {
   assert.equal(r.ok, true, formatReport(r));
   assert.equal(by(r, 'Clave')[0].status, 'ok');
   assert.match(by(r, 'Base de datos')[0].detail, /descifra/);
+  await clean(fx);
+});
+
+test('the secrets guard hook is expected: a missing guard script path fails', async () => {
+  const fx = await healthy();
+  await editSettings(fx, (s) => JSON.parse(JSON.stringify(s).replaceAll(`${repo}/hooks/absolute-guard.mjs`, '/nonexistent-clone/hooks/absolute-guard.mjs')));
+  const r = await fx.run();
+  assert.equal(r.ok, false);
+  assert.deepEqual(by(r, 'Hook ').filter((c) => c.status === 'fail').map((c) => c.name), ['Hook UserPromptSubmit absolute-guard']);
   await clean(fx);
 });
 
@@ -192,7 +201,7 @@ test('codex: reads .codex/hooks.json and skips the claude-only checks', async ()
   const run = fakeRun();
   const r = await doctor({ cli: 'codex', home, absoluteDir: abs, runCommand: run });
   assert.equal(r.ok, true, formatReport(r));
-  assert.equal(by(r, 'Hook ').filter((c) => c.status === 'ok').length, 7);
+  assert.equal(by(r, 'Hook ').filter((c) => c.status === 'ok').length, 8);
   assert.equal(by(r, 'Límite de contexto').length, 0);
   assert.equal(run.calls.length, 0);
   await rm(dir, { recursive: true, force: true });

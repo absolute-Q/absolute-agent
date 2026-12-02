@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { absoluteHome } from '../lib/absolute-crypto.mjs';
+import { redact } from '../lib/absolute-secrets.mjs';
 import { openStore } from '../lib/absolute-store.mjs';
 
 const MAX = 20_000;
@@ -20,11 +21,13 @@ function assistantText(line) {
     return '';
   }
   if (o.type !== 'assistant' || o.isSidechain || !Array.isArray(o.message?.content)) return '';
-  return o.message.content
-    .filter((b) => b?.type === 'text' && typeof b.text === 'string')
-    .map((b) => b.text)
-    .join('\n')
-    .trim();
+  return redact(
+    o.message.content
+      .filter((b) => b?.type === 'text' && typeof b.text === 'string')
+      .map((b) => b.text)
+      .join('\n')
+      .trim(),
+  );
 }
 
 // Reads complete JSONL lines after `from`. Returns the new assistant texts and the new byte offset.
@@ -52,7 +55,7 @@ export async function handle(input, dir = absoluteHome()) {
     if (typeof input.prompt !== 'string' || !input.prompt.trim()) return '';
     const store = await openStore(dir);
     try {
-      store.add(sid, { kind: 'message', role: 'user', content: clip(input.prompt), cwd });
+      store.add(sid, { kind: 'message', role: 'user', content: clip(redact(input.prompt)), cwd });
     } finally {
       store.close();
     }
@@ -89,7 +92,7 @@ export async function handle(input, dir = absoluteHome()) {
         // The same fallback message arrives on every Stop that finds nothing new: store it once.
         // Real transcript replies are never deduplicated (two identical "Listo." are two messages).
         const last = store.list(sid, { kind: 'message', limit: 5 }).filter((r) => r.role === 'assistant').at(-1)?.content;
-        const fb = clip(input.last_assistant_message.trim());
+        const fb = clip(redact(input.last_assistant_message.trim()));
         if (fb !== last) {
           texts = [fb];
           newMarker = hashOf(fb);
