@@ -1,11 +1,12 @@
-# absolute-role: agente por tarea
+# absolute-role: agent per task
 
-- Antes de una tarea, elige un agente para cada subagente y escribe la asignación en el plan.
-- absolute-architect: plan y arquitectura; dirige a los demás.
-- absolute-fullstack: feat y fix.
-- review sin seguridad: absolute-fullstack, otra instancia, nunca la que escribió el cambio.
-- absolute-devops: pr, entrega y CI.
-- absolute-pentester: revisión de seguridad.
-- absolute-analist: analítica.
-- Usa solo los agentes que permite el GOAL.
-- Si ninguno encaja, dilo en RIESGO en lugar de improvisar.
+- Before a task, pick an agent for each subagent and write the assignment in the plan.
+- absolute-architect: plan and architecture; directs the others.
+- absolute-fullstack: feat and fix.
+- non-security review: absolute-fullstack, another instance, never the one that wrote the change.
+- absolute-writer: documentation, .md files and translations (task flow: feat).
+- absolute-devops: pr, delivery and CI.
+- absolute-pentester: security review.
+- absolute-analist: analytics.
+- Use only the agents the GOAL allows.
+- If none fits, say so in RISK instead of improvising.

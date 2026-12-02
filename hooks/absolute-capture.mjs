@@ -9,7 +9,7 @@ import { openStore } from '../lib/absolute-store.mjs';
 
 const MAX = 20_000;
 const hashOf = (t) => createHash('sha256').update(t).digest('hex').slice(0, 32);
-const clip = (s) => (s.length > MAX ? `${s.slice(0, MAX)}…[truncado]` : s);
+const clip = (s) => (s.length > MAX ? `${s.slice(0, MAX)}…[truncated]` : s);
 
 // Plain text of one transcript line when it is a main-thread assistant message, else ''.
 function assistantText(line) {
@@ -73,7 +73,7 @@ export async function handle(input, dir = absoluteHome()) {
           texts = r.texts;
           offset = r.offset;
         } catch (e) {
-          console.error(`absolute-capture: transcript no legible (${e.message})`);
+          console.error(`absolute-capture: unreadable transcript (${e.message})`);
         }
       }
       // A reply stored from last_assistant_message (transcript not flushed yet) leaves its hash in the session meta;

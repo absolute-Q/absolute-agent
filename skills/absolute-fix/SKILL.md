@@ -1,48 +1,48 @@
 ---
 name: absolute-fix
-description: Corrige un fallo: reproducir primero, hallar la causa raíz y arreglarla una vez en el código compartido. Usar ante "bug", "error", "falla", "arreglar", "no funciona", "regresión".
+description: Fix a failure: reproduce first, find the root cause and fix it once in the shared code. Use on "bug", "error", "failure", "fix", "not working", "regression" ("falla", "arreglar", "no funciona", "regresión").
 ---
 
-# PASOS
+# STEPS
 
-1. Reproduce el fallo antes de tocar nada: un test que falla o un comando que lo muestra. Guarda la salida exacta. Si no reproduce, informa y detente.
-2. Busca la causa raíz con Read y Grep. Distingue el síntoma de la causa. No parchees el síntoma.
-3. Antes de editar, busca con Grep todos los llamadores de la función que vas a tocar.
-4. Arregla la causa una sola vez, en el código compartido, no en cada llamador.
-5. Añade un test de regresión que falla sin el arreglo y pasa con él. Confirma ambos resultados.
-6. Vuelve a ejecutar la suite completa (`node --test tests/`) y compara con la salida del paso 1.
-7. Ejecuta la skill `absolute-testing` y registra el resultado con `task_update` (rule absolute-task).
-8. Pasa el cambio a absolute-review. No te revises a ti mismo.
+1. Reproduce the failure before touching anything: a failing test or a command that shows it. Keep the exact output. If it does not reproduce, report and stop.
+2. Find the root cause with Read and Grep. Tell the symptom from the cause. Do not patch the symptom.
+3. Before editing, Grep for all callers of the function you will touch.
+4. Fix the cause once, in the shared code, not in each caller.
+5. Add a regression test that fails without the fix and passes with it. Confirm both results.
+6. Rerun the full suite (`node --test tests/`) and compare with the step 1 output.
+7. Run the `absolute-testing` skill and record the result with `task_update` (rule absolute-task).
+8. Hand the change to absolute-review. Do not review yourself.
 
-# HECHO CUANDO
+# DONE WHEN
 
-- El fallo original ya no se reproduce con el mismo test o comando.
-- El test de regresión falla sin el arreglo y pasa con él.
-- La suite completa pasa; se informan los conteos observados.
-- Todos los llamadores quedaron comprobados.
+- The original failure no longer reproduces with the same test or command.
+- The regression test fails without the fix and passes with it.
+- The full suite passes; observed counts are reported.
+- All callers were checked.
 
-# SALIDA
+# OUTPUT
 
-ABSOLUTE/1 con la causa y la evidencia:
+ABSOLUTE/1 with the cause and the evidence:
 
 ```
 ABSOLUTE/1
-OBJ: <fallo corregido>
-EST: <hecho | parcial | bloqueado>
-HECHO:
-- CAUSA: <ruta:línea y motivo>
-- ARREGLO: <qué cambió, una vez>
-- REGRESIÓN: <test que lo fija>
-PEND: -
-ARCH: <rutas tocadas>
+OBJ: <failure fixed>
+STATUS: <done | partial | blocked>
+DONE:
+- CAUSE: <path:line and reason>
+- FIX: <what changed, once>
+- REGRESSION: <test that pins it>
+PENDING: -
+ARCH: <paths touched>
 CMD: node --test tests/
-RIESGO: <llamadores o casos no verificados>
+RISK: <callers or cases not verified>
 ```
 
-# LÍMITES
+# LIMITS
 
-- Sin reproducción no hay arreglo.
-- Cambia solo lo necesario para la causa. Nada de refactors ni mejoras aparte.
-- Si el arreglo cambia el comportamiento de otros llamadores, dilo en RIESGO.
-- No declares un resultado que no ejecutaste.
-- Secretos y credenciales: `[REDACTADO]`.
+- No reproduction, no fix.
+- Change only what the cause needs. No refactors or separate improvements.
+- If the fix changes the behavior of other callers, say so in RISK.
+- Do not declare a result you did not run.
+- Secrets and credentials: `[REDACTADO]`.

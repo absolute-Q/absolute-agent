@@ -11,7 +11,7 @@ import { listTasks } from '../lib/absolute-tasks.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const MAX = 9_000; // SessionStart additionalContext is capped at 10000 characters per string
 const SOURCES = ['startup', 'resume', 'clear'];
-const OPEN = ['pendiente', 'en_curso'];
+const OPEN = ['pending', 'in_progress']; // listTasks already normalizes legacy Spanish statuses
 const MAX_TASKS = 8;
 
 // Returns the text to print on stdout ('' when there is nothing to restore).
@@ -21,7 +21,7 @@ export async function handle(input, dir = absoluteHome()) {
   const cwd = input.cwd ?? process.cwd();
   const store = await openStore(dir, { create: false });
   if (!store) {
-    if (existsSync(join(dir, 'db.sqlite'))) throw new Error(`Hay memoria pero falta ${join(dir, 'key')}: no se puede descifrar.`);
+    if (existsSync(join(dir, 'db.sqlite'))) throw new Error(`Memory exists but ${join(dir, 'key')} is missing: it cannot be decrypted.`);
     return '';
   }
   let summary, reminders, tasks;
@@ -35,8 +35,8 @@ export async function handle(input, dir = absoluteHome()) {
   if (!summary && !reminders.length && !tasks.length) return '';
   const ts = new Date((summary ?? reminders[0] ?? tasks[0]).ts).toISOString();
   const head = (await readFile(join(here, 'absolute-resume.md'), 'utf8')).trim().replace('{ts}', ts);
-  const rem = reminders.length ? `\n\nRECORDATORIOS\n${reminders.map((r) => `- ${String(r.content).slice(0, 400)}`).join('\n')}` : '';
-  const todo = tasks.length ? `\n\nTAREAS PENDIENTES\n${tasks.map((t) => `- ${t.id} [${t.status}] ${String(t.title).replace(/\s+/g, ' ').slice(0, 160)}`).join('\n')}` : '';
+  const rem = reminders.length ? `\n\nREMINDERS\n${reminders.map((r) => `- ${String(r.content).slice(0, 400)}`).join('\n')}` : '';
+  const todo = tasks.length ? `\n\nPENDING TASKS\n${tasks.map((t) => `- ${t.id} [${t.status}] ${String(t.title).replace(/\s+/g, ' ').slice(0, 160)}`).join('\n')}` : '';
   const body = summary ? `\n\n${String(summary.content).slice(0, Math.max(0, MAX - head.length - rem.length - todo.length - 2))}` : '';
   const additionalContext = `${head}${body}${rem}${todo}`.slice(0, MAX);
   return JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext } });

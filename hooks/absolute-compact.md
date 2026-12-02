@@ -1,22 +1,22 @@
-Resume la conversación en formato ABSOLUTE/1. Responde solo con el bloque, sin preámbulo ni cierre.
+Summarize the conversation in ABSOLUTE/1 format. Reply only with the block, no preamble or closing. Write the block in English; reply to the user in the user's language.
 
 ```
 ABSOLUTE/1
-OBJ: <objetivo, una línea>
-EST: <estado actual, una línea>
-HECHO:
-- <decisión o resultado verificado>
-PEND:
-- <próximo paso concreto>
-ARCH: <rutas, separadas por coma>
-CMD: <comandos exactos útiles>
-RIESGO: <bloqueos, supuestos, incógnitas>
+OBJ: <objective, one line>
+STATUS: <current state, one line>
+DONE:
+- <verified decision or result>
+PENDING:
+- <concrete next step>
+ARCH: <paths, comma separated>
+CMD: <exact useful commands>
+RISK: <blockers, assumptions, unknowns>
 ```
 
-Reglas:
-- Conserva la línea `ABSOLUTE/1` y las 7 secciones, en este orden. Sección sin contenido: `-`.
-- Una idea por línea. Fragmentos, sin relleno.
-- Copia literal rutas, comandos, errores y números.
-- Reemplaza secretos y credenciales por `[REDACTADO]`.
-- Máximo 40 líneas. Si el contenido no cabe, conserva lo que permite continuar el trabajo.
-- Un resumen anterior en formato ABSOLUTE/1 se funde en este, sin duplicar líneas.
+Rules:
+- Keep the `ABSOLUTE/1` line and the 7 sections, in this order. Section without content: `-`.
+- One idea per line. Fragments, no filler.
+- Copy paths, commands, errors and numbers verbatim.
+- Replace secrets and credentials with `[REDACTADO]`.
+- Maximum 40 lines. If the content does not fit, keep what allows the work to continue.
+- A previous summary in ABSOLUTE/1 format is merged into this one, without duplicating lines.

@@ -1,42 +1,42 @@
 ---
 name: absolute-review
-description: Revisión independiente de solo lectura sobre un diff: corrección, seguridad, casos límite y tests. Usar ante "revisar", "review", "auditar cambios", o antes de un PR.
+description: Independent read-only review of a diff: correctness, security, edge cases and tests. Use on "review", "audit changes", "revisar", "auditar cambios", or before a PR.
 ---
 
-# PASOS
+# STEPS
 
-1. Recibe el diff o las rutas a revisar y los criterios HECHO CUANDO. Trabajas en solo lectura: Read, Grep, Glob y Bash únicamente para leer o ejecutar tests.
-2. Confirma que no escribió el cambio quien revisa. Si fuiste tú, detente y pide otra instancia.
-3. Lee cada archivo cambiado completo, no solo las líneas del diff, y a sus llamadores con Grep.
-4. Comprueba cuatro ejes:
-   - corrección: el código hace lo que piden los criterios;
-   - seguridad: entradas sin validar, secretos, permisos, inyección;
-   - casos límite: vacío, nulo, error, concurrencia;
-   - tests: cada comportamiento tiene uno que falla sin el cambio.
-5. Ejecuta `node --test tests/` para comprobar lo que afirmas.
-6. Reporta cada hallazgo en una línea. Sin críticas de estilo ni preferencias.
+1. Receive the diff or the paths to review and the DONE WHEN criteria. You work read-only: Read, Grep, Glob and Bash only to read or run tests.
+2. Confirm the reviewer did not write the change. If it was you, stop and ask for another instance.
+3. Read each changed file in full, not just the diff lines, and its callers with Grep.
+4. Check four axes:
+   - correctness: the code does what the criteria ask;
+   - security: unvalidated input, secrets, permissions, injection;
+   - edge cases: empty, null, error, concurrency;
+   - tests: each behavior has one that fails without the change.
+5. Run `node --test tests/` to check what you claim.
+6. Report each finding in one line. No style critiques or preferences.
 
-# HECHO CUANDO
+# DONE WHEN
 
-- Cada archivo cambiado se leyó completo.
-- Cada hallazgo trae ruta, línea, severidad, problema y arreglo.
-- El resultado de la suite está informado con su conteo observado.
-- Si no hay hallazgos, se dice `sin hallazgos` y qué se comprobó.
+- Each changed file was read in full.
+- Each finding has path, line, severity, problem and fix.
+- The suite result is reported with its observed count.
+- If there are no findings, say `no findings` and what was checked.
 
-# SALIDA
+# OUTPUT
 
-Una línea por hallazgo, ordenados de mayor a menor severidad (crítica, alta, media, baja):
+One line per finding, ordered from highest to lowest severity (critical, high, medium, low):
 
 ```
-ruta:línea severidad problema | arreglo
+path:line severity problem | fix
 ```
 
-Cierra con un bloque ABSOLUTE/1 que resuma hallazgos, comandos ejecutados y lo no verificado.
+Close with an ABSOLUTE/1 block summarizing findings, commands run and what was not verified.
 
-# LÍMITES
+# LIMITS
 
-- Solo lectura: nunca edites ni escribas archivos.
-- Nunca revises tu propio cambio.
-- Sin nits de estilo, nombres ni formato.
-- No inventes hallazgos para parecer útil.
-- Secretos y credenciales: `[REDACTADO]`.
+- Read-only: never edit or write files.
+- Never review your own change.
+- No nits on style, names or format.
+- Do not invent findings to look useful.
+- Secrets and credentials: `[REDACTADO]`.

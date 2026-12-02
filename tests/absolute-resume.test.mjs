@@ -22,7 +22,7 @@ test('round trip: PostCompact summary comes back as SessionStart additionalConte
   await save(dir, 'ABSOLUTE/1\nOBJ: demo');
   const out = ctx(await resume({ source: 'startup', cwd: '/p' }, dir));
   assert.equal(out.hookEventName, 'SessionStart');
-  assert.match(out.additionalContext, /^Memoria ABSOLUTE restaurada \(\d{4}-/);
+  assert.match(out.additionalContext, /^ABSOLUTE memory restored \(\d{4}-/);
   assert.match(out.additionalContext, /absolute-database/);
   assert.match(out.additionalContext, /OBJ: demo$/);
 });
@@ -39,12 +39,12 @@ test('prints nothing for compact, fork and other sources', async () => {
   for (const source of ['compact', 'fork', undefined]) assert.equal(await resume({ source, cwd: '/p' }, dir), '');
 });
 
-test('appends up to 5 latest reminders under RECORDATORIOS', async () => {
+test('appends up to 5 latest reminders under REMINDERS', async () => {
   const dir = await tmp();
   await save(dir, 'ABSOLUTE/1\nOBJ: demo');
   for (let i = 1; i <= 7; i++) await remind(dir, `recordatorio ${i}`);
   const text = ctx(await resume({ source: 'startup', cwd: '/p' }, dir)).additionalContext;
-  const [, rem] = text.split('RECORDATORIOS\n');
+  const [, rem] = text.split('REMINDERS\n');
   assert.equal(rem.split('\n').length, 5);
   assert.match(rem, /- recordatorio 7/);
   assert.doesNotMatch(rem, /recordatorio 2\b/);
@@ -57,20 +57,20 @@ const addT = async (dir, title, status, cwd = '/p') => {
   store.close();
 };
 
-test('appends TAREAS PENDIENTES after summary and reminders: only pendiente/en_curso, max 8 lines', async () => {
+test('appends PENDING TASKS after summary and reminders: only pending/in_progress, max 8 lines', async () => {
   const dir = await tmp();
   await save(dir, 'ABSOLUTE/1\nOBJ: demo');
   await remind(dir, 'recordatorio 1');
-  await addT(dir, 'hecha ya', 'hecha');
-  await addT(dir, 'bloqueada ya', 'bloqueada');
-  await addT(dir, 'en curso', 'en_curso');
+  await addT(dir, 'hecha ya', 'done');
+  await addT(dir, 'bloqueada ya', 'blocked');
+  await addT(dir, 'en curso', 'in_progress');
   for (let i = 0; i < 9; i++) await addT(dir, `pendiente ${i}`);
   const text = ctx(await resume({ source: 'startup', cwd: '/p' }, dir)).additionalContext;
-  assert.ok(text.indexOf('\n\nRECORDATORIOS\n') < text.indexOf('\n\nTAREAS PENDIENTES\n'));
-  const lines = text.split('TAREAS PENDIENTES\n')[1].split('\n');
+  assert.ok(text.indexOf('\n\nREMINDERS\n') < text.indexOf('\n\nPENDING TASKS\n'));
+  const lines = text.split('PENDING TASKS\n')[1].split('\n');
   assert.equal(lines.length, 8);
-  assert.equal(lines[0], '- T3 [en_curso] en curso');
-  assert.equal(lines[1], '- T4 [pendiente] pendiente 0');
+  assert.equal(lines[0], '- T3 [in_progress] en curso');
+  assert.equal(lines[1], '- T4 [pending] pendiente 0');
   assert.doesNotMatch(text, /hecha ya|bloqueada ya/);
   assert.ok(text.length <= 9000);
 });
@@ -79,28 +79,28 @@ test('tasks alone (no summary, no reminders) still produce context; long titles 
   const dir = await tmp();
   await addT(dir, 't'.repeat(500));
   const text = ctx(await resume({ source: 'startup', cwd: '/p' }, dir)).additionalContext;
-  assert.match(text, /^Memoria ABSOLUTE restaurada \(\d{4}-/);
-  assert.match(text, new RegExp(`TAREAS PENDIENTES\\n- T1 \\[pendiente\\] t{160}$`));
+  assert.match(text, /^ABSOLUTE memory restored \(\d{4}-/);
+  assert.match(text, new RegExp(`PENDING TASKS\\n- T1 \\[pending\\] t{160}$`));
   assert.equal(await resume({ source: 'startup', cwd: '/b' }, dir), '');
 });
 
 test('only finished tasks and nothing else prints nothing; tasks never push the context past 9000', async () => {
   const dir = await tmp();
-  await addT(dir, 'listo', 'hecha');
+  await addT(dir, 'listo', 'done');
   assert.equal(await resume({ source: 'startup', cwd: '/p' }, dir), '');
   await save(dir, 'a'.repeat(50_000));
   for (let i = 0; i < 8; i++) await addT(dir, 'x'.repeat(500));
   const text = ctx(await resume({ source: 'startup', cwd: '/p' }, dir)).additionalContext;
   assert.ok(text.length <= 9000);
-  assert.equal(text.split('TAREAS PENDIENTES\n')[1].split('\n').length, 8);
+  assert.equal(text.split('PENDING TASKS\n')[1].split('\n').length, 8);
 });
 
-test('the intro does not order continuing: memory is context, PEND and tareas only if the user chooses to continue', async () => {
+test('the intro does not order continuing: memory is context, PENDING and tasks only if the user chooses to continue', async () => {
   const dir = await tmp();
   await save(dir, 'x');
   const text = ctx(await resume({ source: 'startup', cwd: '/p' }, dir)).additionalContext;
-  assert.doesNotMatch(text, /Continúa desde PEND/);
-  assert.match(text, /si el usuario elige continuar/i);
+  assert.doesNotMatch(text, /Continue from PENDING/);
+  assert.match(text, /if the user chooses to continue/i);
   assert.match(text, /task_\*/);
 });
 
@@ -128,7 +128,7 @@ test('fails loudly when the key is missing or the data was tampered with', async
   await assert.rejects(resume({ source: 'startup', cwd: '/p' }, dir));
   await writeFile(join(dir, 'key'), key);
   await rm(join(dir, 'key'));
-  await assert.rejects(resume({ source: 'startup', cwd: '/p' }, dir), /falta/);
+  await assert.rejects(resume({ source: 'startup', cwd: '/p' }, dir), /is missing/);
 });
 
 test('caps the injected context at 10000 characters (9000 used), truncating the summary first', async () => {
@@ -138,4 +138,17 @@ test('caps the injected context at 10000 characters (9000 used), truncating the 
   const text = ctx(await resume({ source: 'startup', cwd: '/p' }, dir)).additionalContext;
   assert.ok(text.length <= 9000);
   assert.equal(text.split('\n- ').length - 1, 5);
+});
+
+test('legacy Spanish task rows are listed as English open tasks; the intro tells the agent to reply in the user language', async () => {
+  const dir = await tmp();
+  const store = await openStore(dir);
+  for (const [id, status] of [['T1', 'hecha'], ['T2', 'en_curso'], ['T3', 'pendiente'], ['T4', 'bloqueada']]) {
+    store.add('old', { kind: 'task', role: 'assistant', cwd: '/p', content: JSON.stringify({ id, title: `vieja ${id}`, flow: 'feat', agent: '', depends: [], doneWhen: '', status, note: '' }) });
+  }
+  store.close();
+  const text = ctx(await resume({ source: 'startup', cwd: '/p' }, dir)).additionalContext;
+  assert.equal(text.split('PENDING TASKS\n')[1], '- T2 [in_progress] vieja T2\n- T3 [pending] vieja T3');
+  assert.doesNotMatch(text, /vieja T1|vieja T4|en_curso|pendiente\]/);
+  assert.match(text, /Reply to the user in the user's language/);
 });

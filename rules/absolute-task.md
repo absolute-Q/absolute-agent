@@ -1,12 +1,12 @@
-# ABSOLUTE task: todo pasa por la lista de tareas
+# ABSOLUTE task: everything goes through the task list
 
-- La lista de tareas vive en la base cifrada (MCP absolute-database), no en el contexto ni en archivos. Misma lógica que la memoria: se guarda ahí y se consulta cuando hace falta.
-- Antes de empezar cualquier trabajo: `task_list`. Sin tarea en la lista no hay trabajo.
-- Trabajo nuevo, incluido lo descubierto en el camino: `task_add` primero, trabajar después.
-- Al empezar una tarea: `task_update` a `en_curso`. Una tarea `en_curso` por agente.
-- Una tarea pasa a `hecha` solo con su HECHO CUANDO verificado y los tests de `absolute-test` en verde. La nota lleva la evidencia: comando y conteos.
-- Bloqueada: `task_update` a `bloqueada` con el motivo en la nota. No la dejes `en_curso`.
-- Al cerrar un plan, una feat o un fix: `task_list` y confirma que ninguna queda `en_curso` por olvido.
-- Al iniciar sesión, consulta las pendientes y retoma por la primera sin dependencias abiertas.
-- No dupliques la lista en texto largo ni en archivos de tareas. La skill para generarla es `absolute-tasks`.
-- Un panel local en vivo muestra la lista; lo genera el código, no el agente. Los cambios del panel y del agente van a la misma lista.
+- The task list lives in the encrypted database (absolute-database MCP), not in context or files. Same logic as memory: save it there and query it when needed.
+- Before starting any work: `task_list`. No task in the list, no work.
+- New work, including what is found along the way: `task_add` first, then work.
+- When starting a task: `task_update` to `in_progress`. One `in_progress` task per agent.
+- A task becomes `done` only with its DONE WHEN verified and the `absolute-test` tests green. The note carries the evidence: command and counts.
+- Blocked: `task_update` to `blocked` with the reason in the note. Do not leave it `in_progress`.
+- When closing a plan, a feat or a fix: `task_list` and confirm none is left `in_progress` by oversight.
+- At session start, check the pending tasks and resume from the first one with no open dependencies.
+- Do not duplicate the list in long text or task files. The skill that generates it is `absolute-tasks`.
+- A live local panel shows the list; code generates it, not the agent. Panel and agent changes go to the same list.

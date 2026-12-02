@@ -111,7 +111,7 @@ test('long messages are truncated to 20000 characters plus a marker', async () =
   const dir = await tmp();
   await stop(dir, { last_assistant_message: 'a'.repeat(30_000) });
   const [r] = await rows(dir);
-  assert.ok(r.content.length < 20_050 && r.content.startsWith('a'.repeat(20_000)) && r.content.endsWith('[truncado]'));
+  assert.ok(r.content.length < 20_050 && r.content.startsWith('a'.repeat(20_000)) && r.content.endsWith('[truncated]'));
 });
 
 test('content is encrypted at rest', async () => {
@@ -135,7 +135,7 @@ test('end to end through stdin: stdout stays empty and the row is stored', async
   const a = await run({ hook_event_name: 'UserPromptSubmit', session_id: 's1', cwd: '/p', prompt: 'hola' });
   const b = await run({ hook_event_name: 'Stop', session_id: 's1', cwd: '/p', transcript_path: '/no/existe.jsonl', last_assistant_message: 'listo' });
   for (const r of [a, b]) assert.deepEqual([r.code, r.out], [0, '']);
-  assert.match(b.err, /transcript no legible/);
+  assert.match(b.err, /unreadable transcript/);
   assert.deepEqual(await rows(dir), [{ role: 'user', content: 'hola' }, { role: 'assistant', content: 'listo' }]);
 });
 

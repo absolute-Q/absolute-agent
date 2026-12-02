@@ -36,12 +36,13 @@ async function fixture() {
 test('maps the tree in ABSOLUTE/1 form with scripts, entry points and descriptions', async () => {
   const root = await fixture();
   const out = ctx(await handle({ source: 'startup', cwd: root }));
-  assert.match(out, /^MAPA ABSOLUTE/);
-  assert.match(out, /\nABSOLUTE\/1\nOBJ: demo-app \(node\)\nEST: \d+ dirs, \d+ archivos; ext: /);
-  for (const sec of ['HECHO:\n-', 'PEND:\n-', 'ARCH:', 'CMD:', 'RIESGO:']) assert.ok(out.includes(sec), sec);
+  assert.match(out, /^ABSOLUTE MAP/);
+  assert.match(out, /Reply to the user in the user's language/);
+  assert.match(out, /\nABSOLUTE\/1\nOBJ: demo-app \(node\)\nSTATUS: \d+ dirs, \d+ files; ext: /);
+  for (const sec of ['DONE:\n-', 'PENDING:\n-', 'ARCH:', 'CMD:', 'RISK:']) assert.ok(out.includes(sec), sec);
   assert.match(out, /npm run test: node --test/);
   assert.match(out, /npm run build: tsc -p \./);
-  assert.match(out, /entradas: main=src\/index\.mjs, bin=bin\/demo\.mjs, README\.md/);
+  assert.match(out, /entries: main=src\/index\.mjs, bin=bin\/demo\.mjs, README\.md/);
   assert.match(out, /index\.mjs: Entry point of the demo/);
   assert.match(out, /util\.mjs: Helpers/);
   assert.match(out, /README\.md: Demo app/);
@@ -49,12 +50,12 @@ test('maps the tree in ABSOLUTE/1 form with scripts, entry points and descriptio
   assert.match(out, /\.github\//);
 });
 
-test('ignored directories, hidden dirs, symlinks and deep levels are absent and reported in RIESGO', async () => {
+test('ignored directories, hidden dirs, symlinks and deep levels are absent and reported in RISK', async () => {
   const root = await fixture();
   const out = ctx(await handle({ source: 'clear', cwd: root }));
   for (const bad of ['node_modules/', '.git/', 'dist/', '.hidden/', 'link-to-src', 'secret.txt', 'too-deep']) assert.ok(!out.includes(bad), bad);
-  assert.match(out, /RIESGO:[\s\S]*ignorados: .*\.git.*node_modules/);
-  assert.match(out, /RIESGO:[\s\S]*profundidad > 4 no explorada/);
+  assert.match(out, /RISK:[\s\S]*ignored: .*\.git.*node_modules/);
+  assert.match(out, /RISK:[\s\S]*depth > 4 not explored/);
 });
 
 test('output is deterministic for the same tree', async () => {
@@ -73,8 +74,8 @@ test('a 3000 file tree stays within 9000 characters and says it was truncated', 
   }
   const out = ctx(await handle({ source: 'startup', cwd: root }));
   assert.ok(out.length <= 9000, `length ${out.length}`);
-  assert.match(out, /RIESGO:[\s\S]*ARCH (recortado|truncado)/);
-  assert.match(out, /EST: \d+ dirs, 2800 archivos/);
+  assert.match(out, /RISK:[\s\S]*ARCH truncated/);
+  assert.match(out, /STATUS: \d+ dirs, 2800 files/);
 });
 
 test('prints nothing for resume and compact sources, or without source', async () => {
@@ -149,7 +150,7 @@ test('markdown files are described by the frontmatter description, else by the f
 
 test('the injected header says the map is exempt from the 40-line limit but capped at 9000 characters', async () => {
   const root = await fixture();
-  assert.match(ctx(await handle({ source: 'startup', cwd: root })), /40 líneas.*9000/);
+  assert.match(ctx(await handle({ source: 'startup', cwd: root })), /40-line limit.*9000/);
 });
 
 test('without a manifest the stack is inferred from the dominant extensions', async () => {
@@ -158,14 +159,14 @@ test('without a manifest the stack is inferred from the dominant extensions', as
     for (const f of files) await writeFile(join(root, f), 'x\n');
     return /\nOBJ: .*? \((.*)\)\n/.exec(ctx(await handle({ source: 'startup', cwd: root })))[1];
   };
-  assert.equal(await stackOf(['a.mjs', 'b.mjs', 'c.md', 'd.py']), 'inferido: Node ESM');
-  assert.equal(await stackOf(['a.js', 'b.mjs']), 'inferido: Node ESM');
-  assert.equal(await stackOf(['a.py', 'b.py', 'c.md']), 'inferido: Python');
-  assert.equal(await stackOf(['main.go']), 'inferido: Go');
-  assert.equal(await stackOf(['lib.rs']), 'inferido: Rust');
-  assert.equal(await stackOf(['a.md', 'b.md']), 'inferido: documentación');
-  assert.equal(await stackOf(['a.bin']), 'stack no detectado');
-  assert.equal(await stackOf([]), 'stack no detectado');
+  assert.equal(await stackOf(['a.mjs', 'b.mjs', 'c.md', 'd.py']), 'inferred: Node ESM');
+  assert.equal(await stackOf(['a.js', 'b.mjs']), 'inferred: Node ESM');
+  assert.equal(await stackOf(['a.py', 'b.py', 'c.md']), 'inferred: Python');
+  assert.equal(await stackOf(['main.go']), 'inferred: Go');
+  assert.equal(await stackOf(['lib.rs']), 'inferred: Rust');
+  assert.equal(await stackOf(['a.md', 'b.md']), 'inferred: documentation');
+  assert.equal(await stackOf(['a.bin']), 'stack not detected');
+  assert.equal(await stackOf([]), 'stack not detected');
 });
 
 test('a manifest still wins over the extension guess', async () => {

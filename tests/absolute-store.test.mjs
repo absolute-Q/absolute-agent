@@ -82,7 +82,7 @@ test('cursor starts at 0 and persists', async () => {
 
 test('rejects an unknown kind', async () => {
   const s = await openStore(await tmp());
-  assert.throws(() => s.add('s1', { content: 'x', kind: 'nope', cwd: '/p' }), /kind inválido/);
+  assert.throws(() => s.add('s1', { content: 'x', kind: 'nope', cwd: '/p' }), /invalid kind/);
 });
 
 test('create:false returns null and creates nothing when there is no store', async () => {

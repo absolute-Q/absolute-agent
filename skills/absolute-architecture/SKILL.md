@@ -1,43 +1,43 @@
 ---
 name: absolute-architecture
-description: Diseña antes de construir: componentes, flujo de datos, interfaces y tradeoffs, con la decisión registrada. Usar ante "arquitectura", "diseño", "cómo estructurar", "decisión técnica", "tradeoffs".
+description: Design before building: components, data flow, interfaces and tradeoffs, with the decision recorded. Use on "architecture", "design", "how to structure", "technical decision", "tradeoffs" ("arquitectura", "diseño", "cómo estructurar", "decisión técnica").
 ---
 
-# PASOS
+# STEPS
 
-1. Lee el mapa del repo (rule absolute-map) y el código que el diseño tocará, con Read, Grep y Glob. No diseñes sobre supuestos.
-2. Define el problema y las restricciones en dos líneas.
-3. Lista los componentes y su responsabilidad. Una responsabilidad por componente.
-4. Traza el flujo de datos: quién llama a quién, qué lee y qué escribe cada uno.
-5. Fija las interfaces: firmas, formatos y errores en los límites entre componentes.
-6. Compara como máximo 2 opciones, con costo y ganancia de cada una. Si solo hay una opción razonable, dilo.
-7. Elige una y registra la decisión en 5 líneas (ver SALIDA).
-8. Si hay una decisión de producto abierta, pregúntala con AskUserQuestion, una por vez, y detente a esperar.
+1. Read the repo map (rule absolute-map) and the code the design will touch, with Read, Grep and Glob. Do not design on assumptions.
+2. Define the problem and the constraints in two lines.
+3. List the components and their responsibility. One responsibility per component.
+4. Trace the data flow: who calls whom, what each reads and writes.
+5. Fix the interfaces: signatures, formats and errors at the boundaries between components.
+6. Compare at most 2 options, with cost and gain of each. If there is only one reasonable option, say so.
+7. Choose one and record the decision in 5 lines (see OUTPUT).
+8. If a product decision is open, ask it with AskUserQuestion, one at a time, and stop to wait.
 
-# HECHO CUANDO
+# DONE WHEN
 
-- Cada componente, interfaz y flujo nombra rutas reales del repo o rutas nuevas declaradas como nuevas.
-- Hay como máximo 2 opciones comparadas, cada una con costo y ganancia.
-- La decisión ocupa 5 líneas y cabe en HECHO.
-- RIESGO nombra lo que no se verificó.
+- Each component, interface and flow names real repo paths or new paths declared as new.
+- At most 2 options are compared, each with cost and gain.
+- The decision takes 5 lines and fits in DONE.
+- RISK names what was not verified.
 
-# SALIDA
+# OUTPUT
 
-ABSOLUTE/1. La decisión va en HECHO, en 5 líneas:
+ABSOLUTE/1. The decision goes in DONE, in 5 lines:
 
 ```
-- DECISIÓN: <opción elegida>
-- POR QUÉ: <razón>
-- COSTO: <lo que se paga>
-- DESCARTADA: <otra opción y motivo>
-- REVERTIR: <cómo deshacerla>
+- DECISION: <chosen option>
+- WHY: <reason>
+- COST: <what is paid>
+- REJECTED: <other option and reason>
+- REVERT: <how to undo it>
 ```
 
-Los componentes van en ARCH y los pasos de construcción en PEND.
+Components go in ARCH and build steps in PENDING.
 
-# LÍMITES
+# LIMITS
 
-- No escribas código ni edites archivos: solo diseño.
-- No inventes tecnologías ni dependencias que el repo no usa sin declarar el costo.
-- No amplíes el alcance del GOAL.
-- Secretos y credenciales: `[REDACTADO]`.
+- Write no code and edit no files: design only.
+- Do not invent technologies or dependencies the repo does not use without declaring the cost.
+- Do not widen the GOAL scope.
+- Secrets and credentials: `[REDACTADO]`.

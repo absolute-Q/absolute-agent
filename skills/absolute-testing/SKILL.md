@@ -1,43 +1,43 @@
 ---
 name: absolute-testing
-description: Escribir tests. Úsala tras cada feat o fix individual, al crear o cambiar comportamiento, al corregir un bug (test de regresión) o cuando falten tests; palabras clave: test, tests, cobertura, regresión, TDD.
+description: Write tests. Use after each individual feat or fix, when creating or changing behavior, when fixing a bug (regression test) or when tests are missing; keywords: test, tests, coverage, regression, TDD ("cobertura", "regresión").
 ---
 
-# PASOS
+# STEPS
 
-1. Identifica el comportamiento y su interfaz pública (comando, función exportada, endpoint). Testea por ahí, no por internos.
-2. Escribe un test por cada regla pedida. Nómbralo con la regla, no con la función.
-3. Observa RED: corre el test y confirma que falla por la razón correcta antes de implementar.
-4. Afirma todo efecto observable de la regla: salida, código de salida, datos persistidos, mensajes de error.
-5. Cubre los casos que la propia regla nombra, más borde y error: vacío, nulo, tipo erróneo, duplicado, límite, entrada manipulada.
-6. Para cada comando u opción existente que tocaste, agrega un test que pruebe su comportamiento anterior. No agregues otros casos.
-7. Aísla: carpeta temporal, `ABSOLUTE_HOME` o `home` explícito, sin red, sin reloj ni azar sin controlar. Nunca la configuración real.
-8. Observa GREEN con la implementación mínima. Corre el test enfocado y luego la suite completa, tras cada feat o fix individual.
-9. Comprueba que el test muerde: rompe a propósito el código bajo prueba y confirma que falla. Restaura.
+1. Identify the behavior and its public interface (command, exported function, endpoint). Test through it, not through internals.
+2. Write one test per requested rule. Name it after the rule, not the function.
+3. Observe RED: run the test and confirm it fails for the right reason before implementing.
+4. Assert every observable effect of the rule: output, exit code, persisted data, error messages.
+5. Cover the cases the rule itself names, plus edge and error: empty, null, wrong type, duplicate, limit, tampered input.
+6. For each existing command or option you touched, add a test proving its previous behavior. Add no other cases.
+7. Isolate: temp folder, explicit `ABSOLUTE_HOME` or `home`, no network, no uncontrolled clock or randomness. Never the real configuration.
+8. Observe GREEN with the minimal implementation. Run the focused test and then the full suite, after each individual feat or fix.
+9. Check the test bites: deliberately break the code under test and confirm it fails. Restore.
 
-# HECHO CUANDO
+# DONE WHEN
 
-- Cada regla pedida tiene su test y cada test falló antes de la implementación.
-- Los tests pasan y no dependen del orden ni del entorno del usuario.
-- La suite completa está en verde tras esta unidad, con los conteos observados.
-- No quedan temporales ni archivos de prueba dentro del repo.
+- Each requested rule has its test and each test failed before the implementation.
+- Tests pass and do not depend on order or on the user's environment.
+- The full suite is green after this unit, with observed counts.
+- No temp or test files are left inside the repo.
 
-# SALIDA
+# OUTPUT
 
 ```
 ABSOLUTE/1
-OBJ: <qué comportamiento cubren los tests>
-EST: <verde | rojo>, <pasados>/<total>
-HECHO:
-- <test: regla que prueba>
-PEND: -
-ARCH: <archivos de test>
-CMD: <comando del runner> -> <pasados>/<total>
-RIESGO: <lo no cubierto o no corrido>
+OBJ: <behavior the tests cover>
+STATUS: <green | red>, <passed>/<total>
+DONE:
+- <test: rule it proves>
+PENDING: -
+ARCH: <test files>
+CMD: <runner command> -> <passed>/<total>
+RISK: <what is not covered or not run>
 ```
 
-# LÍMITES
+# LIMITS
 
-- Sin tests que pasan siempre ni que repiten la implementación.
-- Sin mocks de lo que se puede ejecutar de verdad.
-- Si no hay runner, decláralo en RIESGO y propón el mínimo.
+- No tests that always pass or that repeat the implementation.
+- No mocks of what can really run.
+- If there is no runner, declare it in RISK and propose the minimum.

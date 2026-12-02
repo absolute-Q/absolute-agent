@@ -46,7 +46,7 @@ test('panel defaults to true for older files and writeConfig; a non-boolean is r
   await writeFile(join(dir, 'config.json'), JSON.stringify({ panel: false }));
   assert.equal(readConfig(dir).panel, false);
   assert.equal(writeConfig(dir, { contextLimit: 150000, reminderMinutes: 30 }).panel, true);
-  assert.throws(() => writeConfig(dir, { contextLimit: 150000, reminderMinutes: 30, panel: 'si' }), /panel inválido/);
+  assert.throws(() => writeConfig(dir, { contextLimit: 150000, reminderMinutes: 30, panel: 'si' }), /invalid panel/);
 });
 
 test('writeConfig keeps 0600 when the file already existed', async () => {
@@ -66,6 +66,6 @@ test('writeConfig rejects invalid values and writes nothing', async () => {
     { contextLimit: 150000, reminderMinutes: 0 },
     { contextLimit: 150000 },
     undefined,
-  ]) assert.throws(() => writeConfig(dir, bad), /inválido/);
+  ]) assert.throws(() => writeConfig(dir, bad), /invalid/);
   await assert.rejects(stat(join(dir, 'config.json')), { code: 'ENOENT' });
 });

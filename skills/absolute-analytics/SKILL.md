@@ -1,44 +1,44 @@
 ---
 name: absolute-analytics
-description: Análisis de datos con pregunta y métrica definidas, fuentes reales y límites explícitos. Usar ante "analytics", "métricas", "analizar datos", "cuántos", "tendencia", "informe de datos".
+description: Data analysis with a defined question and metric, real sources and explicit limits. Use on "analytics", "metrics", "analyze data", "how many", "trend", "data report" ("métricas", "analizar datos", "cuántos", "tendencia", "informe de datos").
 ---
 
-# PASOS
+# STEPS
 
-1. Define la pregunta en una línea y la métrica que la responde: qué se cuenta, sobre qué población y en qué período. Si es ambigua, pregunta con AskUserQuestion, una por vez, y detente.
-2. Identifica las fuentes reales: archivos, bases de datos, logs, APIs o la memoria (mcp__absolute-database__memory_search). Comprueba que existen con Read, Glob o Bash antes de usarlas.
-3. Recoge los datos con consultas o comandos de solo lectura. Guarda el comando exacto de cada cifra.
-4. Calcula la métrica. Contrasta el resultado con otra vía cuando se pueda (conteo cruzado, muestra).
-5. Anota los límites: cobertura, huecos, sesgos, fecha de corte y lo que no se pudo medir.
-6. Reporta cada número con su fuente y su comando.
+1. Define the question in one line and the metric that answers it: what is counted, over which population and in which period. If ambiguous, ask with AskUserQuestion, one at a time, and stop.
+2. Identify the real sources: files, databases, logs, APIs or memory (mcp__absolute-database__memory_search). Check they exist with Read, Glob or Bash before using them.
+3. Collect the data with read-only queries or commands. Keep the exact command for each figure.
+4. Compute the metric. Cross-check the result another way when possible (cross count, sample).
+5. Note the limits: coverage, gaps, biases, cutoff date and what could not be measured.
+6. Report each number with its source and its command.
 
-# HECHO CUANDO
+# DONE WHEN
 
-- La pregunta y la métrica están escritas antes de los resultados.
-- Cada número tiene fuente y comando que lo reproduce.
-- Los límites y huecos están declarados.
-- Ninguna cifra viene de una estimación sin marcar.
+- The question and the metric are written before the results.
+- Each number has a source and a command that reproduces it.
+- Limits and gaps are declared.
+- No figure comes from an unmarked estimate.
 
-# SALIDA
+# OUTPUT
 
 ABSOLUTE/1:
 
 ```
 ABSOLUTE/1
-OBJ: <pregunta y métrica>
-EST: <respondida, parcial o sin datos>
-HECHO:
-- <número> | fuente: <ruta o sistema> | cmd: <comando>
-PEND:
-- <dato que falta>
-ARCH: <fuentes consultadas>
-CMD: <comandos reproducibles>
-RIESGO: <límites, sesgos, huecos>
+OBJ: <question and metric>
+STATUS: <answered, partial or no data>
+DONE:
+- <number> | source: <path or system> | cmd: <command>
+PENDING:
+- <missing data>
+ARCH: <sources consulted>
+CMD: <reproducible commands>
+RISK: <limits, biases, gaps>
 ```
 
-# LÍMITES
+# LIMITS
 
-- Nunca inventes datos ni rellenes huecos con supuestos sin marcar.
-- Solo lectura sobre las fuentes: no modifiques datos.
-- Datos personales y secretos: `[REDACTADO]`.
-- Si no hay datos, dilo; no entregues una conclusión.
+- Never invent data or fill gaps with unmarked assumptions.
+- Read-only on the sources: do not modify data.
+- Personal data and secrets: `[REDACTADO]`.
+- If there is no data, say so; do not deliver a conclusion.

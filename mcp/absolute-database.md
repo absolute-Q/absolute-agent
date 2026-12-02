@@ -1,54 +1,55 @@
-# Brief original
+# Original brief
 
-Al iniciar por primera vez una session, se genera una base de datos en local que va guardando toda las conversaciones con el cli/agente.
+On the first start of a session, a local database is generated that stores all conversations with the CLI/agent.
 
-Cada vez que se inicie una session nueva, se crea como una tabla nueva en esa DATABASE.
+Each time a new session starts, a new table is created in that DATABASE.
 
-Crear una MCP que se instale junto a todo, y que se active con la instalacion. Esta MCP sirve para que el agente se comunique con su base de datos de memoria cuando lo necesite. De esta manera, no tiene que guardar contexto constantemente en su memoria y permitimos al compact correr mas seguido y optimizar tokens.
+Create an MCP installed along with everything else and activated by the installation. This MCP lets the agent talk to its memory database when it needs to. That way it does not have to keep context in memory constantly, and compact can run more often and optimize tokens.
 
 # absolute-database
 
-Servidor MCP stdio (JSON-RPC 2.0 por líneas, sin dependencias). El agente consulta su memoria cifrada bajo demanda; no la mantiene en contexto.
+stdio MCP server (JSON-RPC 2.0 by lines, no dependencies). The agent queries its encrypted memory on demand; it does not keep it in context.
 
-## Herramientas
+## Tools
 
-El agente las ve como `mcp__absolute-database__<nombre>`.
+The agent sees them as `mcp__absolute-database__<name>`.
 
-| Nombre | Argumentos | Efecto |
+| Name | Arguments | Effect |
 |---|---|---|
-| memory_save | content, kind? (message, summary, map), session? | Guarda un registro cifrado. |
-| memory_search | query, limit? (10, máx 50), session? | Busca texto; sin session, en todas las sesiones del proyecto. |
-| memory_recent | limit? (10, máx 50), kind?, session? | Últimos registros de una sesión, en orden cronológico. |
-| memory_sessions | limit? (10) | Sesiones del proyecto, la más reciente primero. |
-| reminder_add | content | Guarda un recordatorio (kind reminder). |
-| reminder_list | limit? (10) | Recordatorios más recientes del proyecto. |
-| task_add | title, flow? (plan, feat, review, fix, pr), agent?, depends? (ids), done_when? | Añade una tarea `pendiente`; devuelve su línea. |
-| task_update | id, status (pendiente, en_curso, hecha, bloqueada), note? | Cambia el estado de una tarea; devuelve su línea. |
-| task_list | status?, limit? (100, máx 200) | Sin `status`: todas las tareas abiertas (pendiente, en_curso, bloqueada) por id y después las 10 `hecha` más recientes. Con `status`: las `limit` más recientes de ese estado, por id. `limit` acota el total. |
+| memory_save | content, kind? (message, summary, map), session? | Saves an encrypted record. |
+| memory_search | query, limit? (10, max 50), session? | Searches text; without session, across all project sessions. |
+| memory_recent | limit? (10, max 50), kind?, session? | Latest records of a session, in chronological order. |
+| memory_sessions | limit? (10) | Project sessions, most recent first. |
+| reminder_add | content | Saves a reminder (kind reminder). |
+| reminder_list | limit? (10) | Most recent project reminders. |
+| task_add | title, flow? (plan, feat, review, fix, pr), agent?, depends? (ids), done_when? | Adds a `pending` task; returns its line. |
+| task_update | id, status (pending, in_progress, done, blocked), note? | Changes a task's status; returns its line. Legacy Spanish statuses (pendiente, en_curso, hecha, bloqueada) are accepted as input. |
+| task_list | status?, limit? (100, max 200) | Without `status`: all open tasks (pending, in_progress, blocked) by id, then the 10 most recent `done`. With `status`: the `limit` most recent of that status, by id. `limit` bounds the total. |
 
-Salida: un texto, una línea por registro: `<ISO ts> <kind> <role>: <contenido, máx 500 caracteres>`. Tareas: `T1 [en_curso] [feat] [agente] título | depende: T0 | nota` (agente y nota `-` si faltan; nota máx 200 caracteres). Sin datos: `sin memoria`. Fallo: resultado con `isError: true`.
+Output: one text, one line per record: `<ISO ts> <kind> <role>: <content, max 500 chars>`. Tasks: `T1 [in_progress] [feat] [agent] title | depends: T0 | note` (agent and note `-` if missing; note max 200 chars). No data: `no memory`. Failure: result with `isError: true`.
 
-Sesión por defecto: la última del proyecto (`CLAUDE_PROJECT_DIR`, si no `cwd`). Si no existe y se escribe, se crea `mcp-<fecha ISO>`.
+Default session: the project's latest (`CLAUDE_PROJECT_DIR`, else `cwd`). If none exists and a write happens, `mcp-<ISO date>` is created.
 
-## Registro
+## Registration
 
-`claude mcp add --scope user absolute-database -- node <ruta del clon>/mcp/absolute-database.mjs`
+`claude mcp add --scope user absolute-database -- node <clone path>/mcp/absolute-database.mjs`
 
-Lo ejecuta `setup/install.mjs`. El script se ejecuta desde el clon; no se copia.
+`setup/install.mjs` runs it. The script runs from the clone; it is not copied.
 
-## Datos y cifrado
+## Data and encryption
 
-- Ubicación: `<ABSOLUTE_HOME o ~/.absolute>/db.sqlite`; una tabla por sesión.
-- Contenido siempre cifrado (AES-256-GCM); clave local en el mismo directorio, modo 0600.
-- Metadatos en claro: id de sesión, hash del cwd, fecha, kind, role.
+- Location: `<ABSOLUTE_HOME or ~/.absolute>/db.sqlite`; one table per session.
+- Content always encrypted (AES-256-GCM); local key in the same directory, mode 0600.
+- Plaintext metadata: session id, cwd hash, date, kind, role.
 
-## Límites
+## Limits
 
-- La búsqueda descifra en memoria; no hay SQL sobre texto cifrado.
-- Recorrido completo: puede ser lento con memorias muy grandes.
-- Las lecturas no crean la base; sin base, `sin memoria`.
-- `content` se corta a 20000 caracteres con la marca `[…truncado]`. En tareas: `title` 500, `done_when` 1000, `agent` 100, `note` 2000 caracteres; `depends` sin repetidos y máx 50 ids. `note` nula o ausente conserva la nota actual.
-- Escrituras de tareas (`task_add`, `task_update`) son transaccionales: procesos paralelos no repiten ids ni pierden estados.
-- Si falta la clave pero existe la base, nada se crea ni se lee: error que nombra la clave ausente. Una fila que no se descifra se omite; si fallan todas (clave equivocada) se informa el error.
-- Una línea de entrada de más de 1 MB recibe un error -32700 y se descarta; el servidor sigue.
-- Solo se ejecutan las herramientas propias; cualquier otro nombre da `herramienta desconocida`.
+- Search decrypts in memory; there is no SQL over encrypted text.
+- Full scan: can be slow with very large memories.
+- Reads do not create the database; without a database, `no memory`.
+- `content` is cut to 20000 chars with the mark `[…truncated]`. For tasks: `title` 500, `done_when` 1000, `agent` 100, `note` 2000 chars; `depends` without repeats and max 50 ids. A null or absent `note` keeps the current note.
+- Task writes (`task_add`, `task_update`) are transactional: parallel processes do not repeat ids or lose statuses.
+- Task rows are append-only and never rewritten; legacy Spanish statuses are normalized on read.
+- If the key is missing but the database exists, nothing is created or read: an error naming the missing key. A row that fails to decrypt is skipped; if all fail (wrong key) the error is reported.
+- An input line over 1 MB gets a -32700 error and is discarded; the server keeps running.
+- Only its own tools run; any other name gives `unknown tool`.

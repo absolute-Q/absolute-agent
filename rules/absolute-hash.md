@@ -1,7 +1,7 @@
-# absolute-hash: cifrado
+# absolute-hash: encryption
 
-- Cifra antes de actuar: conversaciones y datos (usuario, chats, entradas y salidas) viven solo en el almacén cifrado (lib/absolute-store, vía el MCP absolute-database y los hooks de captura).
-- Los secretos nunca se guardan: se enmascaran como `[REDACTADO]` antes de guardar o mostrar.
-- Mantén archivos, logs, mensajes de commit y temporales libres de secretos y de copias en claro de conversaciones.
-- Mantén las claves fuera de toda salida.
-- Si un temporal en claro es inevitable, dilo y bórralo al terminar.
+- Encrypt before acting: conversations and data (user, chats, inputs and outputs) live only in the encrypted store (lib/absolute-store, via the absolute-database MCP and the capture hooks).
+- Secrets are never stored: mask them as `[REDACTADO]` before saving or showing.
+- Keep files, logs, commit messages and temp files free of secrets and plaintext copies of conversations.
+- Keep keys out of all output.
+- If a plaintext temp file is unavoidable, say so and delete it when done.

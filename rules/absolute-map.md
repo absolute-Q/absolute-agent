@@ -1,6 +1,6 @@
-# absolute-map: mapa antes que código
+# absolute-map: map before code
 
-- Antes de leer código, lee el mapa del repo inyectado al iniciar la sesión (sección "MAPA ABSOLUTE").
-- Ubica los archivos desde el mapa y abre solo lo que la tarea necesita.
-- Sin mapa, constrúyelo primero con un único listado (Glob o ls).
-- Tras cambios estructurales grandes, anota en RIESGO que el mapa está desactualizado.
+- Before reading code, read the repo map injected at session start (section "ABSOLUTE MAP").
+- Locate files from the map and open only what the task needs.
+- No map: build it first with a single listing (Glob or ls).
+- After large structural changes, note in RISK that the map is outdated.

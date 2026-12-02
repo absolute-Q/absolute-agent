@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { absoluteHome } from '../lib/absolute-crypto.mjs';
 import { KINDS, openStore } from '../lib/absolute-store.mjs';
-import { FLOWS, STATUSES, addTask, listTasks, updateTask } from '../lib/absolute-tasks.mjs';
+import { FLOWS, STATUSES, addTask, listTasks, normalizeStatus, updateTask } from '../lib/absolute-tasks.mjs';
 
 const SERVER = { name: 'absolute-database', version: '0.1.0' };
 const DEFAULT_PROTOCOL = '2025-06-18';
@@ -16,65 +16,65 @@ const MAX_CHARS = 500;
 const MAX_FIELD = 20_000; // cap for stored text fields
 const MAX_LINE = 1_000_000; // cap for one stdin line
 const MAX_NOTE = 200;
-const MARKER = '[…truncado]';
-const NO_MEMORY = 'sin memoria';
+const MARKER = '[…truncated]';
+const NO_MEMORY = 'no memory';
 
 const prop = (type, description, extra = {}) => ({ type, description, ...extra });
-const session = prop('string', 'Id de sesión (por defecto, la última del proyecto).');
-const limit = prop('integer', 'Máximo de resultados (por defecto 10, tope 50).', { minimum: 1, maximum: MAX_LIMIT });
+const session = prop('string', 'Session id (default: the latest of the project).');
+const limit = prop('integer', 'Maximum number of results (default 10, cap 50).', { minimum: 1, maximum: MAX_LIMIT });
 const schema = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
 
 export const TOOLS = [
   {
     name: 'memory_save',
-    description: 'Guarda contenido en la memoria cifrada de la sesión.',
-    inputSchema: schema({ content: prop('string', 'Texto a guardar.'), kind: prop('string', 'Tipo de registro.', { enum: SAVE_KINDS }), session }, ['content']),
+    description: 'Saves content to the encrypted memory of the session.',
+    inputSchema: schema({ content: prop('string', 'Text to save.'), kind: prop('string', 'Record kind.', { enum: SAVE_KINDS }), session }, ['content']),
   },
   {
     name: 'memory_search',
-    description: 'Busca texto en la memoria (sesiones del proyecto, o una sesión dada).',
-    inputSchema: schema({ query: prop('string', 'Texto a buscar, sin distinguir mayúsculas.'), limit, session }, ['query']),
+    description: 'Searches text in memory (all sessions of the project, or a given session).',
+    inputSchema: schema({ query: prop('string', 'Text to search for, case-insensitive.'), limit, session }, ['query']),
   },
   {
     name: 'memory_recent',
-    description: 'Lista los registros más recientes de una sesión.',
-    inputSchema: schema({ limit, kind: prop('string', 'Filtra por tipo.', { enum: KINDS }), session }),
+    description: 'Lists the most recent records of a session.',
+    inputSchema: schema({ limit, kind: prop('string', 'Filter by kind.', { enum: KINDS }), session }),
   },
   {
     name: 'memory_sessions',
-    description: 'Lista las sesiones del proyecto, la más reciente primero.',
+    description: 'Lists the sessions of the project, newest first.',
     inputSchema: schema({ limit }),
   },
   {
     name: 'reminder_add',
-    description: 'Añade un recordatorio a la memoria.',
-    inputSchema: schema({ content: prop('string', 'Texto del recordatorio.') }, ['content']),
+    description: 'Adds a reminder to memory.',
+    inputSchema: schema({ content: prop('string', 'Reminder text.') }, ['content']),
   },
   {
     name: 'reminder_list',
-    description: 'Lista los recordatorios más recientes del proyecto.',
+    description: 'Lists the most recent reminders of the project.',
     inputSchema: schema({ limit }),
   },
   {
     name: 'task_add',
-    description: 'Añade una tarea pendiente a la lista de tareas del proyecto.',
+    description: 'Adds a pending task to the task list of the project.',
     inputSchema: schema({
-      title: prop('string', 'Título de la tarea.'),
-      flow: prop('string', 'Flujo (por defecto feat).', { enum: FLOWS }),
-      agent: prop('string', 'Agente responsable.'),
-      depends: prop('array', 'Ids de tareas de las que depende.', { items: { type: 'string' } }),
-      done_when: prop('string', 'Criterio de hecho.'),
+      title: prop('string', 'Task title.'),
+      flow: prop('string', 'Flow (default feat).', { enum: FLOWS }),
+      agent: prop('string', 'Responsible agent.'),
+      depends: prop('array', 'Ids of the tasks this one depends on.', { items: { type: 'string' } }),
+      done_when: prop('string', 'Done-when criterion.'),
     }, ['title']),
   },
   {
     name: 'task_update',
-    description: 'Cambia el estado de una tarea (y opcionalmente su nota).',
-    inputSchema: schema({ id: prop('string', 'Id de la tarea, p. ej. T3.'), status: prop('string', 'Nuevo estado.', { enum: STATUSES }), note: prop('string', 'Nota breve.') }, ['id', 'status']),
+    description: 'Changes the status of a task (and optionally its note). Legacy Spanish statuses (pendiente, en_curso, hecha, bloqueada) are accepted as aliases.',
+    inputSchema: schema({ id: prop('string', 'Task id, e.g. T3.'), status: prop('string', 'New status.', { enum: STATUSES }), note: prop('string', 'Short note.') }, ['id', 'status']),
   },
   {
     name: 'task_list',
-    description: 'Lista las tareas del proyecto: sin filtro, todas las abiertas y las 10 hechas más recientes; con status, las más recientes de ese estado.',
-    inputSchema: schema({ status: prop('string', 'Filtra por estado.', { enum: STATUSES }), limit: prop('integer', 'Máximo de resultados (por defecto 100, tope 200).', { minimum: 1, maximum: MAX_TASK_LIMIT }) }),
+    description: 'Lists the tasks of the project: without a filter, every open task and the 10 most recent done tasks; with status, the most recent tasks of that status.',
+    inputSchema: schema({ status: prop('string', 'Filter by status.', { enum: STATUSES }), limit: prop('integer', 'Maximum number of results (default 100, cap 200).', { minimum: 1, maximum: MAX_TASK_LIMIT }) }),
   },
 ];
 
@@ -85,16 +85,16 @@ const cap = (s) => (s.length > MAX_FIELD ? s.slice(0, MAX_FIELD - MARKER.length)
 function str(args, key, { required = false, capped = false } = {}) {
   const v = args[key];
   if (v === undefined || v === null) {
-    if (required) throw new Error(`falta el argumento "${key}"`);
+    if (required) throw new Error(`missing argument "${key}"`);
     return undefined;
   }
-  if (typeof v !== 'string' || (required && !v.trim())) throw new Error(`"${key}" debe ser un texto${required ? ' no vacío' : ''}`);
+  if (typeof v !== 'string' || (required && !v.trim())) throw new Error(`"${key}" must be a ${required ? 'non-empty ' : ''}string`);
   return capped ? cap(v) : v;
 }
 
 function lim(args) {
   if (args.limit === undefined) return 10;
-  if (!Number.isInteger(args.limit) || args.limit < 1) throw new Error('"limit" debe ser un entero positivo');
+  if (!Number.isInteger(args.limit) || args.limit < 1) throw new Error('"limit" must be a positive integer');
   return Math.min(args.limit, MAX_LIMIT);
 }
 
@@ -105,12 +105,12 @@ const lines = (rows) => (rows.length ? rows.map(line).join('\n') : NO_MEMORY);
 const WRITE = new Set(['memory_save', 'reminder_add', 'task_add', 'task_update']);
 
 const taskLine = (t) =>
-  `${t.id} [${t.status}] [${t.flow}] [${t.agent || '-'}] ${t.title} | depende: ${t.depends?.length ? t.depends.join(',') : '-'} | ${String(t.note || '-').replace(/\s+/g, ' ').slice(0, MAX_NOTE)}`;
+  `${t.id} [${t.status}] [${t.flow}] [${t.agent || '-'}] ${t.title} | depends: ${t.depends?.length ? t.depends.join(',') : '-'} | ${String(t.note || '-').replace(/\s+/g, ' ').slice(0, MAX_NOTE)}`;
 
 const HANDLERS = {
   memory_save(store, args, cwd) {
     const kind = str(args, 'kind') ?? 'message';
-    if (!SAVE_KINDS.includes(kind)) throw new Error(`kind inválido: ${kind}`);
+    if (!SAVE_KINDS.includes(kind)) throw new Error(`invalid kind: ${kind}`);
     return save(store, args, cwd, str(args, 'content', { required: true, capped: true }), kind);
   },
   reminder_add: (store, args, cwd) => save(store, args, cwd, str(args, 'content', { required: true, capped: true }), 'reminder'),
@@ -126,22 +126,22 @@ const HANDLERS = {
       }),
     ),
   task_update: (store, args, cwd) =>
-    taskLine(updateTask(store, { cwd, id: str(args, 'id', { required: true }), status: str(args, 'status', { required: true }), note: str(args, 'note', { capped: true }) })),
+    taskLine(updateTask(store, { cwd, id: str(args, 'id', { required: true }), status: str(args, 'status', { required: true }), note: str(args, 'note', { capped: true }) })), // updateTask normalizes legacy status input
   task_list(store, args, cwd) {
-    const status = str(args, 'status');
-    if (status && !STATUSES.includes(status)) throw new Error(`status inválido: ${status}`);
+    const status = normalizeStatus(str(args, 'status'));
+    if (status && !STATUSES.includes(status)) throw new Error(`invalid status: ${status}`);
     let n = 100;
     if (args.limit !== undefined) {
-      if (!Number.isInteger(args.limit) || args.limit < 1 || args.limit > MAX_TASK_LIMIT) throw new Error(`"limit" debe ser un entero entre 1 y ${MAX_TASK_LIMIT}`);
+      if (!Number.isInteger(args.limit) || args.limit < 1 || args.limit > MAX_TASK_LIMIT) throw new Error(`"limit" must be an integer between 1 and ${MAX_TASK_LIMIT}`);
       n = args.limit;
     }
     const all = listTasks(store, { cwd, status });
     let tasks;
     if (status) tasks = all.slice(-n);
     else {
-      const recentDone = all.filter((t) => t.status === 'hecha').sort((a, b) => b.ts - a.ts || b.id.slice(1) - a.id.slice(1)).slice(0, 10);
+      const recentDone = all.filter((t) => t.status === 'done').sort((a, b) => b.ts - a.ts || b.id.slice(1) - a.id.slice(1)).slice(0, 10);
       const keep = new Set(recentDone);
-      tasks = all.filter((t) => t.status !== 'hecha' || keep.has(t)).sort((a, b) => (a.status === 'hecha') - (b.status === 'hecha')).slice(0, n);
+      tasks = all.filter((t) => t.status !== 'done' || keep.has(t)).sort((a, b) => (a.status === 'done') - (b.status === 'done')).slice(0, n);
     }
     return tasks.length ? tasks.map(taskLine).join('\n') : NO_MEMORY;
   },
@@ -153,14 +153,14 @@ const HANDLERS = {
   },
   memory_recent(store, args, cwd) {
     const kind = str(args, 'kind');
-    if (kind && !KINDS.includes(kind)) throw new Error(`kind inválido: ${kind}`);
+    if (kind && !KINDS.includes(kind)) throw new Error(`invalid kind: ${kind}`);
     const n = lim(args);
     const id = str(args, 'session') ?? store.latestSession(cwd);
     return id ? lines(store.list(id, { kind, limit: n })) : NO_MEMORY;
   },
   memory_sessions(store, args, cwd) {
     const rows = store.sessions({ cwd, limit: lim(args) });
-    return rows.length ? rows.map((s) => `${new Date(s.created).toISOString()} ${s.session_id} ${s.rows} filas`).join('\n') : NO_MEMORY;
+    return rows.length ? rows.map((s) => `${new Date(s.created).toISOString()} ${s.session_id} ${s.rows} rows`).join('\n') : NO_MEMORY;
   },
   reminder_list: (store, args, cwd) => lines(store.latest(cwd, { kind: 'reminder', limit: lim(args) })),
 };
@@ -168,17 +168,17 @@ const HANDLERS = {
 function save(store, args, cwd, content, kind) {
   const id = str(args, 'session') ?? store.latestSession(cwd) ?? `mcp-${new Date().toISOString()}`;
   store.add(id, { content, kind, cwd });
-  return `guardado ${kind} en ${id}`;
+  return `saved ${kind} in ${id}`;
 }
 
 async function callTool(name, args, ctx) {
   const handler = Object.hasOwn(HANDLERS, name) ? HANDLERS[name] : undefined; // never inherited names like "constructor"
-  if (!handler) throw new Error(`herramienta desconocida: ${name}`);
-  if (args === null || typeof args !== 'object' || Array.isArray(args)) throw new Error('"arguments" debe ser un objeto');
+  if (!handler) throw new Error(`unknown tool: ${name}`);
+  if (args === null || typeof args !== 'object' || Array.isArray(args)) throw new Error('"arguments" must be an object');
   const store = await openStore(ctx.dir, { create: WRITE.has(name) });
   if (!store) {
     const dir = ctx.dir ?? absoluteHome();
-    if (existsSync(join(dir, 'db.sqlite'))) throw new Error(`hay memoria pero falta la clave ${join(dir, 'key')}: no se puede descifrar`);
+    if (existsSync(join(dir, 'db.sqlite'))) throw new Error(`memory exists but the key ${join(dir, 'key')} is missing: it cannot be decrypted`);
     return NO_MEMORY;
   }
   try {
@@ -194,7 +194,7 @@ const fail = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, messag
 // Returns the response object, or null when nothing must be sent (notifications).
 export async function handleRequest(msg, ctx = {}) {
   if (msg === null || typeof msg !== 'object' || Array.isArray(msg) || typeof msg.method !== 'string') {
-    return fail(msg?.id ?? null, -32600, 'solicitud inválida');
+    return fail(msg?.id ?? null, -32600, 'invalid request');
   }
   const { id, method } = msg;
   const params = msg.params !== null && typeof msg.params === 'object' ? msg.params : {};
@@ -214,14 +214,14 @@ export async function handleRequest(msg, ctx = {}) {
         return ok(id, { content: [{ type: 'text', text: `error: ${e.message}` }], isError: true });
       }
     default:
-      return notification ? null : fail(id, -32601, `método no soportado: ${method}`);
+      return notification ? null : fail(id, -32601, `unsupported method: ${method}`);
   }
 }
 
 async function main() {
   const send = (obj) => process.stdout.write(`${JSON.stringify(obj)}\n`);
   let chain = Promise.resolve(); // keep replies in request order
-  const tooLong = () => send(fail(null, -32700, 'línea demasiado larga'));
+  const tooLong = () => send(fail(null, -32700, 'line too long'));
   const queue = (fn) => (chain = chain.then(fn));
   const onLine = (text) => {
     if (!text.trim()) return;
@@ -231,14 +231,14 @@ async function main() {
       try {
         msg = JSON.parse(text);
       } catch {
-        return send(fail(null, -32700, 'JSON inválido'));
+        return send(fail(null, -32700, 'invalid JSON'));
       }
       try {
         const res = await handleRequest(msg);
         if (res) send(res);
       } catch (e) {
         console.error(`absolute-database: ${e.message}`);
-        if (msg?.id !== undefined) send(fail(msg.id, -32603, 'error interno'));
+        if (msg?.id !== undefined) send(fail(msg.id, -32603, 'internal error'));
       }
     });
   };

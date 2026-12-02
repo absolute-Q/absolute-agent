@@ -77,7 +77,7 @@ test('/health is open, other routes and methods are 404, the API needs the token
     assert.equal((await call(panel, { method: 'DELETE', path: '/api/tasks' })).status, 404);
     assert.equal((await call(panel, { path: '/api/tasks' })).status, 403);
     assert.equal((await call(panel, { path: '/api/tasks', headers: { 'x-absolute-token': 'x' } })).status, 403);
-    assert.equal((await post(panel, 'T1', { status: 'hecha' }, { 'x-absolute-token': 'mal' })).status, 403);
+    assert.equal((await post(panel, 'T1', { status: 'done' }, { 'x-absolute-token': 'mal' })).status, 403);
   }));
 
 test('a wrong Host header is rejected (DNS rebinding), localhost:<port> is accepted', () =>
@@ -92,28 +92,28 @@ test('GET /api/tasks returns the tasks saved through lib/absolute-tasks, with su
   withPanel(async (panel) => {
     const a = JSON.parse((await api(panel, '/api/tasks')).body);
     assert.equal(a.project, 'demo');
-    assert.deepEqual(a.tasks.map((t) => [t.id, t.title, t.status]), [['T1', SECRET, 'pendiente'], ['T2', 'dos', 'pendiente']]);
-    assert.deepEqual(a.summary, { total: 2, pendiente: 2, en_curso: 0, hecha: 0, bloqueada: 0 });
+    assert.deepEqual(a.tasks.map((t) => [t.id, t.title, t.status]), [['T1', SECRET, 'pending'], ['T2', 'dos', 'pending']]);
+    assert.deepEqual(a.summary, { total: 2, pending: 2, in_progress: 0, done: 0, blocked: 0 });
     assert.deepEqual(JSON.parse((await api(panel, '/api/tasks')).body).version, a.version);
   }));
 
 test('POST updates a task, a following GET shows it and the version changes', () =>
   withPanel(async (panel, dir) => {
     const before = JSON.parse((await api(panel, '/api/tasks')).body).version;
-    const r = await post(panel, 'T1', { status: 'hecha', note: 'listo' });
+    const r = await post(panel, 'T1', { status: 'done', note: 'listo' });
     assert.equal(r.status, 200);
-    assert.equal(JSON.parse(r.body).task.status, 'hecha');
+    assert.equal(JSON.parse(r.body).task.status, 'done');
     const after = JSON.parse((await api(panel, '/api/tasks')).body);
-    assert.deepEqual([after.tasks[0].status, after.tasks[0].note, after.summary.hecha], ['hecha', 'listo', 1]);
+    assert.deepEqual([after.tasks[0].status, after.tasks[0].note, after.summary.done], ['done', 'listo', 1]);
     assert.notEqual(after.version, before);
     const store = await openStore(dir);
-    assert.equal(listTasks(store, { cwd: CWD })[0].status, 'hecha');
+    assert.equal(listTasks(store, { cwd: CWD })[0].status, 'done');
     store.close();
   }));
 
 test('POST rejects an unknown task, a bad status and invalid JSON with 400 {error}', () =>
   withPanel(async (panel) => {
-    for (const [id, body] of [['T99', { status: 'hecha' }], ['T1', { status: 'listo' }], ['T1', '{no json'], ['T1', '[1]']]) {
+    for (const [id, body] of [['T99', { status: 'done' }], ['T1', { status: 'listo' }], ['T1', '{no json'], ['T1', '[1]']]) {
       const r = await post(panel, id, body);
       assert.equal(r.status, 400, `${id} ${JSON.stringify(body)}`);
       assert.equal(typeof JSON.parse(r.body).error, 'string');
@@ -122,12 +122,12 @@ test('POST rejects an unknown task, a bad status and invalid JSON with 400 {erro
 
 test('POST needs a safe Origin, application/json and a body of at most 4 KB', () =>
   withPanel(async (panel) => {
-    assert.equal((await post(panel, 'T1', { status: 'hecha' }, { origin: 'http://evil.example' })).status, 403);
-    assert.equal((await post(panel, 'T1', { status: 'hecha' }, { origin: `http://127.0.0.1:${panel.port}` })).status, 200);
-    assert.equal((await post(panel, 'T1', { status: 'hecha' }, { origin: `http://localhost:${panel.port}` })).status, 200);
-    assert.equal((await post(panel, 'T1', { status: 'hecha' }, { 'content-type': 'text/plain' })).status, 415);
+    assert.equal((await post(panel, 'T1', { status: 'done' }, { origin: 'http://evil.example' })).status, 403);
+    assert.equal((await post(panel, 'T1', { status: 'done' }, { origin: `http://127.0.0.1:${panel.port}` })).status, 200);
+    assert.equal((await post(panel, 'T1', { status: 'done' }, { origin: `http://localhost:${panel.port}` })).status, 200);
+    assert.equal((await post(panel, 'T1', { status: 'done' }, { 'content-type': 'text/plain' })).status, 415);
     assert.equal((await call(panel, { method: 'POST', path: '/api/tasks/T1', headers: { 'x-absolute-token': TOKEN }, body: '{}' })).status, 415);
-    const big = await post(panel, 'T1', { status: 'hecha', note: 'x'.repeat(5000) });
+    const big = await post(panel, 'T1', { status: 'done', note: 'x'.repeat(5000) });
     assert.equal(big.status, 413);
     const chunked = await call(panel, { method: 'POST', path: '/api/tasks/T1', headers: { 'x-absolute-token': TOKEN, 'content-type': 'application/json', 'transfer-encoding': 'chunked' }, body: JSON.stringify({ note: 'x'.repeat(5000) }) });
     assert.equal(chunked.status, 413);
@@ -172,7 +172,7 @@ test('without a database the API answers an empty list and POST answers 400', as
   try {
     const d = JSON.parse((await api(panel, '/api/tasks')).body);
     assert.deepEqual([d.tasks, d.summary.total], [[], 0]);
-    assert.equal((await post(panel, 'T1', { status: 'hecha' })).status, 400);
+    assert.equal((await post(panel, 'T1', { status: 'done' })).status, 400);
     await assert.rejects(stat(join(dir, 'db.sqlite')), { code: 'ENOENT' });
   } finally {
     await panel.close();
@@ -358,17 +358,17 @@ test('unauthenticated requests (/health, 403) do not keep the panel alive; authe
 
 test('POST validates body types: status must be text, note text or null; bad notes are never stored', () =>
   withPanel(async (panel) => {
-    for (const body of [{ status: 5 }, { status: ['hecha'] }, {}, { status: 'hecha', note: { a: 1 } }, { status: 'hecha', note: [1, 2] }, { status: 'hecha', note: 7 }, { status: 'hecha', note: true }]) {
+    for (const body of [{ status: 5 }, { status: ['done'] }, {}, { status: 'done', note: { a: 1 } }, { status: 'done', note: [1, 2] }, { status: 'done', note: 7 }, { status: 'done', note: true }]) {
       const r = await post(panel, 'T1', body);
       assert.equal(r.status, 400, JSON.stringify(body));
       assert.equal(typeof JSON.parse(r.body).error, 'string');
     }
     const t = (await api(panel, '/api/tasks').then((r) => JSON.parse(r.body))).tasks[0];
-    assert.deepEqual([t.status, t.note], ['pendiente', '']);
-    assert.equal((await post(panel, 'T1', { status: 'en_curso', note: 'hola' })).status, 200);
-    const kept = JSON.parse((await post(panel, 'T1', { status: 'hecha', note: null })).body).task;
-    assert.deepEqual([kept.status, kept.note], ['hecha', 'hola']);
-    const kept2 = JSON.parse((await post(panel, 'T1', { status: 'pendiente' })).body).task;
+    assert.deepEqual([t.status, t.note], ['pending', '']);
+    assert.equal((await post(panel, 'T1', { status: 'in_progress', note: 'hola' })).status, 200);
+    const kept = JSON.parse((await post(panel, 'T1', { status: 'done', note: null })).body).task;
+    assert.deepEqual([kept.status, kept.note], ['done', 'hola']);
+    const kept2 = JSON.parse((await post(panel, 'T1', { status: 'pending' })).body).task;
     assert.equal(kept2.note, 'hola');
   }));
 
@@ -403,8 +403,8 @@ test('the page script builds the list with textContent only, updates on a second
     assert.ok(!script.includes('innerHTML') && !script.includes('outerHTML') && !script.includes('insertAdjacentHTML') && !script.includes('document.write'));
 
     const task = (id, title, status, extra = {}) => ({ id, title, status, flow: 'feat', agent: '', depends: [], doneWhen: '', note: '', ...extra });
-    let tasks = [task('T1', SECRET, 'pendiente', { doneWhen: 'test verde' }), task('T2', 'dos', 'pendiente', { depends: ['T1'] })];
-    const sum = (ts) => ({ total: ts.length, pendiente: ts.filter((t) => t.status === 'pendiente').length, en_curso: 0, hecha: ts.filter((t) => t.status === 'hecha').length, bloqueada: 0 });
+    let tasks = [task('T1', SECRET, 'pending', { doneWhen: 'test verde' }), task('T2', 'dos', 'pending', { depends: ['T1'] })];
+    const sum = (ts) => ({ total: ts.length, pending: ts.filter((t) => t.status === 'pending').length, in_progress: 0, done: ts.filter((t) => t.status === 'done').length, blocked: 0 });
     let fail = false;
     const calls = [];
     const fetch = async (path, opt = {}) => {
@@ -427,7 +427,7 @@ test('the page script builds the list with textContent only, updates on a second
     assert.deepEqual([prog.textContent, empty.hidden, banner.hidden], ['0/2 hechas', true, true]);
     assert.equal(calls[0][1].headers['x-absolute-token'], TOKEN);
 
-    tasks = [task('T1', SECRET, 'hecha', { note: 'listo' }), task('T2', 'dos', 'pendiente', { depends: ['T1'] }), task('T3', 'tres', 'pendiente')];
+    tasks = [task('T1', SECRET, 'done', { note: 'listo' }), task('T2', 'dos', 'pending', { depends: ['T1'] }), task('T3', 'tres', 'pending')];
     timers.shift()();
     await flush();
     assert.equal(list.children.length, 3);
@@ -440,7 +440,7 @@ test('the page script builds the list with textContent only, updates on a second
     btn.listeners.click();
     await flush();
     const posted = calls.find(([p]) => p === '/api/tasks/T2');
-    assert.deepEqual([posted[1].method, JSON.parse(posted[1].body).status], ['POST', 'en_curso']);
+    assert.deepEqual([posted[1].method, JSON.parse(posted[1].body).status], ['POST', 'in_progress']);
 
     fail = true;
     timers.shift()();
@@ -452,4 +452,22 @@ test('the page script builds the list with textContent only, updates on a second
     await flush();
     assert.equal(banner.hidden, true);
     assert.deepEqual(dom.innerHtmlWrites, []);
+  }));
+
+test('legacy Spanish rows are served as English statuses; POST accepts legacy status input; the page client uses English keys', () =>
+  withPanel(async (panel, dir) => {
+    const store = await openStore(dir);
+    for (const [id, status] of [['T7', 'hecha'], ['T8', 'en_curso']]) {
+      store.add('old', { kind: 'task', role: 'assistant', cwd: CWD, content: JSON.stringify({ id, title: `vieja ${id}`, flow: 'feat', agent: '', depends: [], doneWhen: '', status, note: 'nota' }) });
+    }
+    store.close();
+    const a = JSON.parse((await api(panel, '/api/tasks')).body);
+    assert.deepEqual(a.tasks.filter((t) => t.id > 'T6').map((t) => [t.id, t.title, t.status, t.note]), [['T7', 'vieja T7', 'done', 'nota'], ['T8', 'vieja T8', 'in_progress', 'nota']]);
+    assert.deepEqual(a.summary, { total: 4, pending: 2, in_progress: 1, done: 1, blocked: 0 });
+    const r = await post(panel, 'T1', { status: 'bloqueada' });
+    assert.equal(r.status, 200);
+    assert.equal(JSON.parse(r.body).task.status, 'blocked');
+    const html = (await call(panel, { path: `/?t=${TOKEN}` })).body;
+    for (const old of ['en_curso', 'bloqueada]', 'hecha]', 'pendiente]']) assert.ok(!html.includes(old), old);
+    assert.ok(html.includes('in_progress') && html.includes("blocked: 'bloqueada'") && html.includes('HECHO CUANDO: ') && html.includes('0/0 hechas'));
   }));

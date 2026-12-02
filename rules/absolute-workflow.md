@@ -1,9 +1,9 @@
-# absolute-workflow: flujo de trabajo
+# absolute-workflow: workflow
 
-- Toda tarea entra por un flujo: plan, feat, review, fix, pr.
-- Orden: plan, feat, review, pr; fix devuelve a review.
-- pr solo después de review aprobado.
-- Nombra el flujo al empezar la tarea.
-- Tras cada feat o fix corre test (rule absolute-test; skill absolute-testing).
-- plan produce la lista de tareas con la skill absolute-tasks; las tareas viven en la base (rule absolute-task).
-- Skills de cada flujo: absolute-plan, absolute-feat, absolute-review, absolute-fix, absolute-pr.
+- Every task enters through a flow: plan, feat, review, fix, pr.
+- Order: plan, feat, review, pr; fix returns to review.
+- pr only after an approved review.
+- Name the flow when starting the task.
+- After each feat or fix run tests (rule absolute-test; skill absolute-testing).
+- plan produces the task list with the absolute-tasks skill; tasks live in the database (rule absolute-task).
+- Skills of each flow: absolute-plan, absolute-feat, absolute-review, absolute-fix, absolute-pr.

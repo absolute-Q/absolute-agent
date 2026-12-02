@@ -10,7 +10,10 @@ const tmp = () => mkdtemp(join(tmpdir(), 'abs-compact-'));
 
 test('PreCompact prints the ABSOLUTE/1 format', async () => {
   const out = await handle({ hook_event_name: 'PreCompact' }, await tmp());
-  assert.match(out, /^Resume la conversación en formato ABSOLUTE\/1/);
+  assert.match(out, /^Summarize the conversation in ABSOLUTE\/1 format/);
+  for (const sec of ['STATUS:', 'DONE:', 'PENDING:', 'RISK:']) assert.ok(out.includes(sec), sec);
+  for (const old of ['EST:', 'HECHO:', 'PEND:', 'RIESGO:']) assert.ok(!out.includes(old), old);
+  assert.match(out, /reply to the user in the user's language/i);
   assert.ok(out.length < 10_000);
 });
 
@@ -35,7 +38,7 @@ test('PostCompact leaves no loose .enc snapshot files', async () => {
 });
 
 test('PostCompact without compact_summary fails instead of saving nothing silently', async () => {
-  await assert.rejects(handle({ hook_event_name: 'PostCompact' }, await tmp()), /no se guardó/);
+  await assert.rejects(handle({ hook_event_name: 'PostCompact' }, await tmp()), /nothing was saved/);
 });
 
 test('other events print nothing', async () => {

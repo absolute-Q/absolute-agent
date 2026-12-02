@@ -1,46 +1,46 @@
 ---
 name: absolute-plan
-description: Genera el plan ABSOLUTE/1 con tareas numeradas a partir de un GOAL confirmado, delegando en absolute-architect. Usar ante "plan", "planificar", "repartir tareas", "dividir el trabajo".
+description: Generate the ABSOLUTE/1 plan with numbered tasks from a confirmed GOAL, delegating to absolute-architect. Use on "plan", "planning", "split tasks", "divide the work" ("planificar", "repartir tareas", "dividir el trabajo").
 ---
 
-# PASOS
+# STEPS
 
-1. Exige un GOAL confirmado. Si falta, usa absolute-goal primero.
-2. Invoca al agente absolute-architect con la herramienta Agent. Pásale el bloque GOAL literal, sin resumir ni reformular. Si ya eres el architect, no te invoques: planifica.
-3. El architect lee el mapa del repo, descompone en tareas y asigna un agente y una skill a cada una (rules absolute-role y absolute-multiagent).
-4. Cada tarea va en PEND como `T<n> [agente] [skill] descripción | depende: T<m>|-`. Las independientes con superficies de edición disjuntas pueden ir en paralelo.
-5. Si devuelve `NECESITA: <pregunta>`: pregúntala al usuario con AskUserQuestion, añade la respuesta al GOAL y vuelve a invocar.
-6. Muestra el plan y espera la aprobación del usuario. No ejecutes nada antes.
-7. Con el plan aprobado, genera la lista de tareas con la skill `absolute-tasks` (se guarda en la base, no en el contexto).
-8. Despacha las tareas de PEND con la herramienta Agent y verifica cada resultado contra HECHO CUANDO.
+1. Require a confirmed GOAL. If missing, use absolute-goal first.
+2. Invoke the absolute-architect agent with the Agent tool. Pass it the literal GOAL block, without summarizing or rephrasing. If you are already the architect, do not invoke yourself: plan.
+3. The architect reads the repo map, breaks the work into tasks and assigns an agent and a skill to each (rules absolute-role and absolute-multiagent).
+4. Each task goes in PENDING as `T<n> [agent] [skill] description | depends: T<m>|-`. Independent tasks with disjoint edit surfaces can run in parallel.
+5. If it returns `NECESITA: <question>`: ask the user with AskUserQuestion, add the answer to the GOAL and invoke again.
+6. Show the plan and wait for user approval. Execute nothing before.
+7. With the plan approved, generate the task list with the `absolute-tasks` skill (saved in the database, not in context).
+8. Dispatch the PENDING tasks with the Agent tool, passing the GOAL's MODEL, EFFORT and SUBAGENTS, and verify each result against DONE WHEN. If ULTRACODE is yes, follow absolute-ultracode.
 
-# HECHO CUANDO
+# DONE WHEN
 
-- El plan empieza con `ABSOLUTE/1` y trae las 7 secciones en orden.
-- Cada tarea en PEND tiene id T<n>, agente, skill y dependencia.
-- Cada criterio de HECHO CUANDO queda cubierto por al menos una tarea.
-- El usuario aprobó el plan.
+- The plan starts with `ABSOLUTE/1` and has the 7 sections in order.
+- Each task in PENDING has id T<n>, agent, skill and dependency.
+- Each DONE WHEN criterion is covered by at least one task.
+- The user approved the plan.
 
-# SALIDA
+# OUTPUT
 
-ABSOLUTE/1, máximo 40 líneas:
+ABSOLUTE/1, maximum 40 lines:
 
 ```
 ABSOLUTE/1
 OBJ: ...
-EST: ...
-HECHO:
+STATUS: ...
+DONE:
 - ...
-PEND:
-- T1 [agente] [skill] descripción | depende: -
+PENDING:
+- T1 [agent] [skill] description | depends: -
 ARCH: ...
 CMD: ...
-RIESGO: ...
+RISK: ...
 ```
 
-# LÍMITES
+# LIMITS
 
-- El plan no escribe código ni edita archivos.
-- Solo agentes y skills listados en el GOAL; si falta uno, anótalo en RIESGO.
-- No marques hecho lo que ningún agente verificó.
-- Secretos y credenciales: `[REDACTADO]`.
+- The plan writes no code and edits no files.
+- Only agents and skills listed in the GOAL; if one is missing, note it in RISK.
+- Do not mark done what no agent verified.
+- Secrets and credentials: `[REDACTADO]`.

@@ -1,8 +1,8 @@
-# absolute-multiagent: un agente por tarea
+# absolute-multiagent: one agent per task
 
-- Separa el trabajo en tareas y asigna un agente a cada una.
-- Clasifica cada tarea: tipo; independiente o dependiente.
-- Las independientes corren en paralelo solo con superficies de edición disjuntas.
-- Las dependientes corren en secuencia.
-- Cada subagente recibe: la tarea, su criterio HECHO CUANDO, las rutas permitidas y las skills.
-- Verifica cada resultado contra su HECHO CUANDO antes de aceptarlo.
+- Split the work into tasks and assign one agent to each.
+- Classify each task: type; independent or dependent.
+- Independent tasks run in parallel only with disjoint edit surfaces.
+- Dependent tasks run in sequence.
+- Each subagent receives: the task, its DONE WHEN criterion, the allowed paths and the skills.
+- Verify each result against its DONE WHEN before accepting it.

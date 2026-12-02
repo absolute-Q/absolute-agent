@@ -151,8 +151,8 @@ function inferStack(dirs) {
   const counts = new Map();
   for (const [ext, n] of extHistogram(dirs)) if (EXT_STACK[ext]) counts.set(EXT_STACK[ext], (counts.get(EXT_STACK[ext]) ?? 0) + n);
   const top = [...counts].sort((a, b) => b[1] - a[1] || cmp(a[0], b[0]))[0]?.[0];
-  if (top) return [`inferido: ${top}`];
-  return extHistogram(dirs).some(([ext]) => ext === '.md') ? ['inferido: documentación'] : [];
+  if (top) return [`inferred: ${top}`];
+  return extHistogram(dirs).some(([ext]) => ext === '.md') ? ['inferred: documentation'] : [];
 }
 
 async function project(root, dirs) {
@@ -188,7 +188,7 @@ function extHistogram(dirs) {
   const counts = new Map();
   for (const d of dirs) {
     for (const f of d.files) {
-      const ext = extname(f).toLowerCase() || '(sin ext)';
+      const ext = extname(f).toLowerCase() || '(no ext)';
       counts.set(ext, (counts.get(ext) ?? 0) + 1);
     }
   }
@@ -215,38 +215,38 @@ function render({ proj, dirs, seen, skippedDesc }, level) {
   const total = { dirs: dirs.length - 1, files: dirs.reduce((s, d) => s + d.files.length, 0) };
   const hist = extHistogram(dirs).slice(0, 5).map(([e, c]) => `${e} ${c}`).join(', ') || '-';
   const arch = [];
-  if (proj.entries.length) arch.push(`- entradas: ${proj.entries.join(', ')}`);
+  if (proj.entries.length) arch.push(`- entries: ${proj.entries.join(', ')}`);
   for (const d of dirs.filter((x) => x.depth <= level)) {
     const { label, n, names } = dirLine(d);
     if (n === 0 && d.depth > 0 && d.subdirs.length > 0 && d.depth < level) continue; // pure container, children show the structure
-    let line = `- ${label} (${n} archivos)${names ? `: ${names}` : ''}`;
+    let line = `- ${label} (${n} files)${names ? `: ${names}` : ''}`;
     if (d.depth === level && d.subdirs.length) {
       const s = subtree(d, dirs);
-      line += ` [+${s.dirs} subdirs, ${s.files} archivos más profundos]`;
+      line += ` [+${s.dirs} subdirs, ${s.files} deeper files]`;
     }
     arch.push(line);
     for (const [f, desc] of d.desc ?? []) arch.push(`  ${f}: ${desc}`);
   }
   const risk = [];
-  if (seen.ignored.size) risk.push(`ignorados: ${[...seen.ignored].sort(cmp).slice(0, 10).join(', ')}`);
-  if (seen.deep) risk.push(`profundidad > ${MAX_DEPTH} no explorada (${seen.deep} dirs)`);
-  if (seen.limit) risk.push(`límite de ${MAX_ENTRIES} entradas alcanzado: mapa parcial`);
-  if (seen.symlinks) risk.push(`symlinks omitidos: ${seen.symlinks}`);
-  if (skippedDesc) risk.push(`sin descripción: ${skippedDesc} archivos (binarios, > 1 MB, sin comentario o fuera del tope de ${MAX_DESCRIPTIONS})`);
-  if (level < MAX_DEPTH) risk.push(`ARCH recortado a profundidad ${level} por límite de ${MAX_CHARS} caracteres`);
+  if (seen.ignored.size) risk.push(`ignored: ${[...seen.ignored].sort(cmp).slice(0, 10).join(', ')}`);
+  if (seen.deep) risk.push(`depth > ${MAX_DEPTH} not explored (${seen.deep} dirs)`);
+  if (seen.limit) risk.push(`limit of ${MAX_ENTRIES} entries reached: partial map`);
+  if (seen.symlinks) risk.push(`symlinks skipped: ${seen.symlinks}`);
+  if (skippedDesc) risk.push(`no description: ${skippedDesc} files (binary, > 1 MB, no comment or beyond the cap of ${MAX_DESCRIPTIONS})`);
+  if (level < MAX_DEPTH) risk.push(`ARCH truncated to depth ${level} by the ${MAX_CHARS} character limit`);
   return [
     'ABSOLUTE/1',
-    `OBJ: ${proj.name} (${proj.stacks.join(', ') || 'stack no detectado'})`,
-    `EST: ${total.dirs} dirs, ${total.files} archivos; ext: ${hist}`,
-    'HECHO:',
+    `OBJ: ${proj.name} (${proj.stacks.join(', ') || 'stack not detected'})`,
+    `STATUS: ${total.dirs} dirs, ${total.files} files; ext: ${hist}`,
+    'DONE:',
     '-',
-    'PEND:',
+    'PENDING:',
     '-',
     'ARCH:',
     ...arch,
     'CMD:',
     ...(proj.cmds.length ? proj.cmds.map((c) => `- ${c}`) : ['-']),
-    'RIESGO:',
+    'RISK:',
     ...(risk.length ? risk.map((r) => `- ${r}`) : ['-']),
   ];
 }
@@ -261,10 +261,10 @@ export async function buildMap(root, budget) {
     lines = render(ctx, level);
     if (lines.join('\n').length <= budget) return lines.join('\n');
   }
-  // Last resort: drop trailing ARCH lines (RIESGO says so) until it fits.
+  // Last resort: drop trailing ARCH lines (RISK says so) until it fits.
   const at = lines.indexOf('CMD:');
   const archStart = lines.indexOf('ARCH:') + 1;
-  const note = '- ARCH truncado por límite de caracteres';
+  const note = '- ARCH truncated by the character limit';
   const head = lines.slice(0, at);
   const tail = lines.slice(at);
   tail.push(note);
@@ -289,7 +289,7 @@ export async function handle(input, dir) {
         store.close();
       }
     } catch (e) {
-      console.error(`absolute-graph: no se guardó el mapa (${e.message})`);
+      console.error(`absolute-graph: the map was not saved (${e.message})`);
     }
   }
   const additionalContext = head ? `${head}\n\n${map}` : map;

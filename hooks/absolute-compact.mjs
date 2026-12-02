@@ -13,7 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 export async function handle(input, dir = absoluteHome()) {
   if (input.hook_event_name === 'PreCompact') return readFile(join(here, 'absolute-compact.md'), 'utf8');
   if (input.hook_event_name === 'PostCompact') {
-    if (!input.compact_summary) throw new Error('PostCompact sin compact_summary: no se guardó nada.');
+    if (!input.compact_summary) throw new Error('PostCompact without compact_summary: nothing was saved.');
     const store = await openStore(dir);
     try {
       store.add(input.session_id, { kind: 'summary', role: 'assistant', content: input.compact_summary, cwd: input.cwd });

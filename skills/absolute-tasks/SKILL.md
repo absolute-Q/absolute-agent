@@ -1,45 +1,45 @@
 ---
 name: absolute-tasks
-description: Generar la lista de tareas de un GOAL o plan y guardarla en la base de datos. Úsala al aprobar un plan, al recibir trabajo nuevo o cuando falte una lista; palabras clave: tareas, lista de tareas, backlog, todo.
+description: Generate the task list of a GOAL or plan and save it in the database. Use when a plan is approved, when new work arrives or when a list is missing; keywords: tasks, task list, backlog, todo ("tareas", "lista de tareas").
 ---
 
-# PASOS
+# STEPS
 
-1. Parte del GOAL confirmado o del plan aprobado (`absolute-plan`). Consulta lo ya guardado con `task_list` para no duplicar.
-2. Descompón en tareas pequeñas y verificables. Cada una resuelve una unidad completa: comportamiento, test y documentación.
-3. Para cada tarea define:
-   - título: verbo y objeto, una línea
-   - flujo: plan, feat, review, fix o pr
-   - agente: según `absolute-role`
-   - depende: ids de tareas previas o `-`
-   - HECHO CUANDO: criterio verificable
-4. Ordena: independientes primero, dependientes después. Las independientes pueden ir en paralelo con superficies de edición disjuntas.
-5. Guarda cada tarea con `task_add` (herramienta MCP absolute-database). Las tareas arrancan en `pendiente`.
-6. Muestra la lista en ABSOLUTE/1 y espera la aprobación antes de ejecutar.
-7. Tras cada feat o fix de la lista, `absolute-testing` y luego `task_update`.
+1. Start from the confirmed GOAL or the approved plan (`absolute-plan`). Check what is already saved with `task_list` to avoid duplicates.
+2. Break down into small, verifiable tasks. Each solves a complete unit: behavior, test and documentation.
+3. For each task define:
+   - title: verb and object, one line
+   - flow: plan, feat, review, fix or pr
+   - agent: per `absolute-role`
+   - depends: ids of previous tasks or `-`
+   - DONE WHEN: verifiable criterion
+4. Order: independent first, dependent after. Independent ones can run in parallel with disjoint edit surfaces.
+5. Save each task with `task_add` (absolute-database MCP tool). Tasks start as `pending`.
+6. Show the list in ABSOLUTE/1 and wait for approval before executing.
+7. After each feat or fix in the list, `absolute-testing` and then `task_update`.
 
-# HECHO CUANDO
+# DONE WHEN
 
-- Todas las tareas del GOAL están guardadas, sin duplicados.
-- Cada tarea tiene flujo, agente, dependencias y criterio verificable.
-- `task_list` devuelve todas las tareas abiertas y las 10 hechas más recientes, por id (tope 100, máximo 200 con `limit`); las hechas antiguas no salen.
+- All GOAL tasks are saved, with no duplicates.
+- Each task has flow, agent, dependencies and a verifiable criterion.
+- `task_list` returns all open tasks and the 10 most recent done ones, by id (cap 100, max 200 with `limit`); older done tasks are not listed.
 
-# SALIDA
+# OUTPUT
 
 ```
 ABSOLUTE/1
-OBJ: <objetivo del GOAL>
-EST: <n tareas guardadas, m pendientes>
-HECHO: -
-PEND:
-- T<n> [agente] [flujo] título | depende: T<m>|-
+OBJ: <GOAL objective>
+STATUS: <n tasks saved, m pending>
+DONE: -
+PENDING:
+- T<n> [agent] [flow] title | depends: T<m>|-
 ARCH: -
 CMD: task_list
-RIESGO: <supuestos, tareas sin criterio claro>
+RISK: <assumptions, tasks without a clear criterion>
 ```
 
-# LÍMITES
+# LIMITS
 
-- La lista vive en la base de datos, no en un archivo ni en texto largo. El panel local la muestra; lo genera el código.
-- Sin tareas vagas: sin criterio verificable no se guarda.
-- Estados válidos: `pendiente`, `en_curso`, `hecha`, `bloqueada`.
+- The list lives in the database, not in a file or long text. The local panel shows it; code generates it.
+- No vague tasks: without a verifiable criterion it is not saved.
+- Valid statuses: `pending`, `in_progress`, `done`, `blocked`.

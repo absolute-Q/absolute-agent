@@ -1,46 +1,46 @@
 ---
 name: absolute-pr
-description: Prepara la entrega de un cambio: suite en verde, mensaje de commit convencional y resumen. Usar ante "pr", "pull request", "commit", "entregar", "preparar entrega".
+description: Prepare a change for delivery: green suite, conventional commit message and summary. Use on "pr", "pull request", "commit", "deliver", "prepare delivery" ("entregar", "preparar entrega").
 ---
 
-# PASOS
+# STEPS
 
-1. Confirma que absolute-review revisó el cambio y que no quedan hallazgos críticos ni altos abiertos. Si faltan, detente.
-2. Ejecuta la suite completa (`node --test tests/`). Debe quedar en verde; anota el conteo observado.
-3. Lista lo que cambia con `git status` y `git diff --stat`. Comprueba que solo hay archivos del ALCANCE y ningún secreto.
-4. Redacta el mensaje de commit convencional: `tipo(ámbito): descripción` con tipo feat, fix, docs, refactor, test o chore. Sin atribución de IA ni líneas Co-Authored-By.
-5. Escribe el resumen del cambio en ABSOLUTE/1.
-6. Muestra mensaje y resumen al usuario. Pide permiso explícito con AskUserQuestion antes de cualquier commit, push, merge o PR.
+1. Confirm absolute-review reviewed the change and no critical or high findings remain open. If missing, stop.
+2. Run the full suite (`node --test tests/`). It must be green; note the observed count.
+3. List what changes with `git status` and `git diff --stat`. Check only SCOPE files are present and no secrets.
+4. Write the conventional commit message: `type(scope): description` with type feat, fix, docs, refactor, test or chore. No AI attribution or Co-Authored-By lines.
+5. Write the change summary in ABSOLUTE/1.
+6. Show message and summary to the user. Ask explicit permission with AskUserQuestion before any commit, push, merge or PR.
 
-# HECHO CUANDO
+# DONE WHEN
 
-- La suite pasó y el conteo está informado.
-- El mensaje cumple el formato convencional.
-- El resumen cubre cada criterio de HECHO CUANDO del GOAL.
-- Ningún archivo ajeno al ALCANCE entra en el cambio.
+- The suite passed and the count is reported.
+- The message follows the conventional format.
+- The summary covers each DONE WHEN criterion of the GOAL.
+- No file outside SCOPE enters the change.
 
-# SALIDA
+# OUTPUT
 
 ABSOLUTE/1:
 
 ```
 ABSOLUTE/1
-OBJ: <objetivo del cambio>
-EST: <suite verde o no, conteo>
-HECHO:
-- <resultado verificado>
-PEND:
-- <permiso del usuario para commit/push/PR>
-ARCH: <rutas cambiadas>
+OBJ: <goal of the change>
+STATUS: <suite green or not, count>
+DONE:
+- <verified result>
+PENDING:
+- <user permission for commit/push/PR>
+ARCH: <paths changed>
 CMD: node --test tests/
-RIESGO: <lo no verificado>
+RISK: <what was not verified>
 ```
 
-Más el mensaje de commit propuesto.
+Plus the proposed commit message.
 
-# LÍMITES
+# LIMITS
 
-- Nunca hagas push, merge ni abras un PR sin permiso explícito del usuario.
-- Nunca reescribas el historial ni fuerces nada.
-- Nunca incluyas secretos: `[REDACTADO]`.
-- No declares verde lo que no ejecutaste.
+- Never push, merge or open a PR without explicit user permission.
+- Never rewrite history or force anything.
+- Never include secrets: `[REDACTADO]`.
+- Do not declare green what you did not run.

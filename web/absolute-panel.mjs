@@ -60,8 +60,8 @@ li.new{animation:in .45s ease both}
 .id{font-weight:700}
 .title{flex:1 1 200px;font-weight:600}
 .chip{font-size:.75rem;padding:2px 8px;border-radius:99px;border:1px solid currentColor}
-.chip[data-s=pendiente]{color:var(--mut)}.chip[data-s=en_curso]{color:var(--acc)}.chip[data-s=hecha]{color:var(--ok)}.chip[data-s=bloqueada]{color:var(--bad)}
-li[data-s=hecha] .title{text-decoration:line-through;color:var(--mut)}
+.chip[data-s=pending]{color:var(--mut)}.chip[data-s=in_progress]{color:var(--acc)}.chip[data-s=done]{color:var(--ok)}.chip[data-s=blocked]{color:var(--bad)}
+li[data-s=done] .title{text-decoration:line-through;color:var(--mut)}
 .meta{color:var(--mut);font-size:.82rem;margin-top:4px}
 .meta .open{color:var(--warn);font-weight:600}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -75,8 +75,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 const CLIENT = `
 (function () {
   var T = new URLSearchParams(location.search).get('t') || '';
-  var LABEL = { pendiente: 'pendiente', en_curso: 'en curso', hecha: 'hecha', bloqueada: 'bloqueada' };
-  var ACTIONS = [['en_curso', 'En curso'], ['hecha', 'Hecha'], ['bloqueada', 'Bloqueada'], ['pendiente', 'Reabrir']];
+  var LABEL = { pending: 'pendiente', in_progress: 'en curso', done: 'hecha', blocked: 'bloqueada' };
+  var ACTIONS = [['in_progress', 'En curso'], ['done', 'Hecha'], ['blocked', 'Bloqueada'], ['pending', 'Reabrir']];
   var $ = function (id) { return document.getElementById(id); };
   var known = {}, version = null;
   function el(tag, cls, text) {
@@ -98,7 +98,7 @@ const CLIENT = `
   function actions(t) {
     var box = el('div', 'acts');
     ACTIONS.forEach(function (a) {
-      var show = a[0] === 'pendiente' ? t.status === 'hecha' : t.status !== a[0] && t.status !== 'hecha';
+      var show = a[0] === 'pending' ? t.status === 'done' : t.status !== a[0] && t.status !== 'done';
       if (!show) return;
       var b = el('button', '', a[1]);
       b.type = 'button';
@@ -129,7 +129,7 @@ const CLIENT = `
     if (t.depends && t.depends.length) {
       meta.appendChild(document.createTextNode(' · depende de '));
       t.depends.forEach(function (d, i) {
-        var done = byId[d] && byId[d].status === 'hecha';
+        var done = byId[d] && byId[d].status === 'done';
         if (i) meta.appendChild(document.createTextNode(', '));
         meta.appendChild(el('span', done ? '' : 'open', done ? d : d + ' (abierta)'));
       });
@@ -141,7 +141,7 @@ const CLIENT = `
     return li;
   }
   function render(d) {
-    var done = d.summary.hecha, total = d.summary.total;
+    var done = d.summary.done, total = d.summary.total;
     $('proj').textContent = d.project;
     document.title = d.project + ' · ABSOLUTE';
     $('prog').textContent = done + '/' + total + ' hechas';

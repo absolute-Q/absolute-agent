@@ -1,12 +1,12 @@
-# ABSOLUTE test: siempre correr tests
+# ABSOLUTE test: always run tests
 
-- Los tests corren después de CADA feat o fix individual, antes de pasar a la siguiente unidad. No se acumulan para el final.
-- Orden por unidad: feat o fix, luego test enfocado, luego suite completa. Verde, y recién entonces la unidad se da por hecha.
-- Cambió código compartido: suite completa siempre.
-- Runner: el del proyecto (`package.json`, `Makefile`, `pyproject.toml`). En este repo: `node --test tests/`.
-- Con un test ejecutable y un resultado esperado claro, observa RED antes de implementar y GREEN después.
-- Reporta lo observado: comando y conteos de pasados y fallidos. Nunca digas "pasa" sin haberlo corrido.
-- Un test que falla se arregla en la causa. Cambiar el test para que pase solo vale si el test estaba mal, y se dice por qué.
-- Si no se puede correr (sin runner, entorno roto), dilo en RIESGO y no declares la unidad verificada.
-- Los tests usan carpetas temporales y nunca la configuración real del usuario (`~/.claude`, `~/.absolute`).
-- Sin suite en verde no hay `absolute-review` ni `absolute-pr`. La skill para escribir tests es `absolute-testing`.
+- Tests run after EACH individual feat or fix, before moving to the next unit. They are not saved up for the end.
+- Order per unit: feat or fix, then focused test, then full suite. Green, and only then is the unit done.
+- Shared code changed: always the full suite.
+- Runner: the project's (`package.json`, `Makefile`, `pyproject.toml`). In this repo: `node --test tests/`.
+- With a runnable test and a clear expected result, observe RED before implementing and GREEN after.
+- Report what was observed: command and passed and failed counts. Never say "passes" without having run it.
+- A failing test is fixed at the cause. Changing the test to make it pass is valid only if the test was wrong, and you say why.
+- If it cannot run (no runner, broken environment), say so in RISK and do not declare the unit verified.
+- Tests use temp folders and never the user's real configuration (`~/.claude`, `~/.absolute`).
+- Without a green suite there is no `absolute-review` or `absolute-pr`. The skill for writing tests is `absolute-testing`.

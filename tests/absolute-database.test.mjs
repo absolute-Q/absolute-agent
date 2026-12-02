@@ -50,26 +50,26 @@ test('tools/list exposes exactly the 9 tools with input schemas', async () => {
   }
 });
 
-test('save, search and recent round-trip; reads before any write say "sin memoria"', () =>
+test('save, search and recent round-trip; reads before any write say "no memory"', () =>
   withEnv(async () => {
-    assert.equal(text(await call('memory_recent', {})), 'sin memoria');
-    assert.equal(text(await call('memory_sessions', {})), 'sin memoria');
-    assert.match(text(await call('memory_save', { content: 'decisión: usar SQLite cifrado' })), /^guardado message en mcp-/);
+    assert.equal(text(await call('memory_recent', {})), 'no memory');
+    assert.equal(text(await call('memory_sessions', {})), 'no memory');
+    assert.match(text(await call('memory_save', { content: 'decisión: usar SQLite cifrado' })), /^saved message in mcp-/);
     await call('memory_save', { content: 'resumen del día', kind: 'summary' });
     assert.match(text(await call('memory_search', { query: 'SQLITE' })), / message assistant: decisión: usar SQLite cifrado$/);
-    assert.equal(text(await call('memory_search', { query: 'inexistente' })), 'sin memoria');
+    assert.equal(text(await call('memory_search', { query: 'inexistente' })), 'no memory');
     const recent = text(await call('memory_recent', { limit: 5 })).split('\n');
     assert.equal(recent.length, 2);
     assert.match(recent[1], /summary assistant: resumen del día$/);
     assert.equal(text(await call('memory_recent', { kind: 'summary' })).split('\n').length, 1);
-    assert.match(text(await call('memory_sessions', {})), /mcp-.* 2 filas$/);
+    assert.match(text(await call('memory_sessions', {})), /mcp-.* 2 rows$/);
   }));
 
 test('reminder_add then reminder_list; reminders stay out of kind=message reads', () =>
   withEnv(async () => {
     await call('reminder_add', { content: 'revisar el PR' });
     assert.match(text(await call('reminder_list', {})), / reminder assistant: revisar el PR$/);
-    assert.equal(text(await call('memory_recent', { kind: 'message' })), 'sin memoria');
+    assert.equal(text(await call('memory_recent', { kind: 'message' })), 'no memory');
   }));
 
 test('long content is truncated to 500 characters in results', () =>
@@ -106,16 +106,16 @@ test('bad arguments and unknown tools give isError true, never throw', () =>
 
 test('task_add, task_update and task_list round-trip with one line per task', () =>
   withEnv(async () => {
-    assert.equal(text(await call('task_list', {})), 'sin memoria');
-    assert.equal(text(await call('task_add', { title: 'Diseñar plan', flow: 'plan' })), 'T1 [pendiente] [plan] [-] Diseñar plan | depende: - | -');
+    assert.equal(text(await call('task_list', {})), 'no memory');
+    assert.equal(text(await call('task_add', { title: 'Diseñar plan', flow: 'plan' })), 'T1 [pending] [plan] [-] Diseñar plan | depends: - | -');
     assert.equal(
       text(await call('task_add', { title: 'Implementar', agent: 'absolute-fullstack', depends: ['T1'] })),
-      'T2 [pendiente] [feat] [absolute-fullstack] Implementar | depende: T1 | -',
+      'T2 [pending] [feat] [absolute-fullstack] Implementar | depends: T1 | -',
     );
-    assert.equal(text(await call('task_update', { id: 'T1', status: 'en_curso', note: 'x'.repeat(300) })), `T1 [en_curso] [plan] [-] Diseñar plan | depende: - | ${'x'.repeat(200)}`);
+    assert.equal(text(await call('task_update', { id: 'T1', status: 'in_progress', note: 'x'.repeat(300) })), `T1 [in_progress] [plan] [-] Diseñar plan | depends: - | ${'x'.repeat(200)}`);
     assert.equal(text(await call('task_list', {})).split('\n').length, 2);
-    assert.match(text(await call('task_list', { status: 'en_curso' })), /^T1 \[en_curso\]/);
-    assert.equal(text(await call('task_list', { status: 'hecha' })), 'sin memoria');
+    assert.match(text(await call('task_list', { status: 'in_progress' })), /^T1 \[in_progress\]/);
+    assert.equal(text(await call('task_list', { status: 'done' })), 'no memory');
     assert.equal(text(await call('task_list', { limit: 1 })).split('\n').length, 1);
   }));
 
@@ -125,8 +125,8 @@ test('task tools report lib errors as isError results', () =>
       ['task_add', {}],
       ['task_add', { title: 'a', flow: 'zzz' }],
       ['task_add', { title: 'a', depends: ['T9'] }],
-      ['task_update', { id: 'T9', status: 'hecha' }],
-      ['task_update', { status: 'hecha' }],
+      ['task_update', { id: 'T9', status: 'done' }],
+      ['task_update', { status: 'done' }],
       ['task_list', { status: 'otro' }],
     ]) {
       const res = await call(name, args);
@@ -142,7 +142,7 @@ test('tools/call only runs own handlers: inherited names are an unknown-tool err
     const res = await call(name, {});
     assert.equal(res.result.isError, true, name);
     assert.equal(typeof res.result.content[0].text, 'string');
-    assert.match(text(res), /herramienta desconocida/);
+    assert.match(text(res), /unknown tool/);
   }
 });
 
@@ -158,7 +158,7 @@ test('text fields are capped (20000 with a marker; task fields lower)', () =>
       assert.equal(rows.length, 3);
       for (const r of rows.slice(0, 2)) {
         assert.equal(r.content.length, 20_000);
-        assert.match(r.content, /\[…truncado\]$/);
+        assert.match(r.content, /\[…truncated\]$/);
       }
       const t = JSON.parse(rows[2].content);
       assert.equal(t.title.length, 500); // task fields have their own, lower caps (lib/absolute-tasks.mjs)
@@ -213,19 +213,19 @@ test('end to end over real stdio: initialize, tools/list, tools/call, parse erro
   assert.equal(replies.length, 5, out);
   assert.equal(replies[0].result.serverInfo.name, 'absolute-database');
   assert.deepEqual(replies[1].result.tools.map((t) => t.name), NAMES);
-  assert.match(replies[2].result.content[0].text, /^guardado message en /);
+  assert.match(replies[2].result.content[0].text, /^saved message in /);
   assert.match(replies[3].result.content[0].text, /message assistant: hola e2e$/);
-  assert.deepEqual(replies[4], { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'JSON inválido' } });
+  assert.deepEqual(replies[4], { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'invalid JSON' } });
 });
 
-test('task_list default shows every open task plus the 10 newest hechas; limit caps the total', () =>
+test('task_list default shows every open task plus the 10 newest done tasks; limit caps the total', () =>
   withEnv(async () => {
     const store = await openStore(process.env.ABSOLUTE_HOME);
     const P = { cwd: process.env.CLAUDE_PROJECT_DIR, sessionId: 's1' };
     for (let i = 1; i <= 120; i++) addTask(store, { ...P, title: `t${i}` });
-    for (let i = 1; i <= 100; i++) updateTask(store, { ...P, id: `T${i}`, status: 'hecha' });
-    updateTask(store, { ...P, id: 'T110', status: 'en_curso' });
-    updateTask(store, { ...P, id: 'T111', status: 'bloqueada' });
+    for (let i = 1; i <= 100; i++) updateTask(store, { ...P, id: `T${i}`, status: 'done' });
+    updateTask(store, { ...P, id: 'T110', status: 'in_progress' });
+    updateTask(store, { ...P, id: 'T111', status: 'blocked' });
     store.close();
     const ids = (res) => text(res).split('\n').map((l) => l.split(' ')[0]);
     const all = ids(await call('task_list', {}));
@@ -236,12 +236,12 @@ test('task_list default shows every open task plus the 10 newest hechas; limit c
     assert.equal(ids(await call('task_list', { limit: 200 })).length, 30);
     assert.equal((await call('task_list', { limit: 201 })).result.isError, true);
     // with a status filter: the newest `limit` matching tasks, by id (default 100, so T1..T100 fit)
-    assert.deepEqual(ids(await call('task_list', { status: 'hecha', limit: 3 })), ['T98', 'T99', 'T100']);
-    assert.equal(ids(await call('task_list', { status: 'hecha' })).length, 100);
-    assert.deepEqual(ids(await call('task_list', { status: 'pendiente', limit: 2 })), ['T119', 'T120']);
+    assert.deepEqual(ids(await call('task_list', { status: 'done', limit: 3 })), ['T98', 'T99', 'T100']);
+    assert.equal(ids(await call('task_list', { status: 'done' })).length, 100);
+    assert.deepEqual(ids(await call('task_list', { status: 'pending', limit: 2 })), ['T119', 'T120']);
   }));
 
-test('a missing key with an existing database is an error for reads and writes, never "sin memoria" or a new key', () =>
+test('a missing key with an existing database is an error for reads and writes, never "no memory" or a new key', () =>
   withEnv(async () => {
     await call('memory_save', { content: 'x' });
     const { rm, access } = await import('node:fs/promises');
@@ -252,4 +252,26 @@ test('a missing key with an existing database is an error for reads and writes, 
       assert.match(text(res), /key/);
     }
     await assert.rejects(access(join(process.env.ABSOLUTE_HOME, 'key')));
+  }));
+
+test('task_update enum is English; descriptions are English', async () => {
+  const list = await handleRequest({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
+  const upd = list.result.tools.find((t) => t.name === 'task_update');
+  assert.deepEqual(upd.inputSchema.properties.status.enum, ['pending', 'in_progress', 'done', 'blocked']);
+  for (const t of list.result.tools) assert.doesNotMatch(t.description, /[áéíóúñ]| de | la /, t.name);
+});
+
+test('legacy Spanish rows list as English through task_list; legacy status input is accepted by task_update and task_list', () =>
+  withEnv(async () => {
+    const store = await openStore(process.env.ABSOLUTE_HOME);
+    for (const [id, status] of [['T1', 'hecha'], ['T2', 'en_curso'], ['T3', 'pendiente'], ['T4', 'bloqueada']]) {
+      store.add('old', { kind: 'task', role: 'assistant', cwd: process.env.CLAUDE_PROJECT_DIR, content: JSON.stringify({ id, title: `vieja ${id}`, flow: 'feat', agent: '', depends: [], doneWhen: '', status, note: 'nota' }) });
+    }
+    store.close();
+    assert.equal(text(await call('task_list', {})), 'T2 [in_progress] [feat] [-] vieja T2 | depends: - | nota\nT3 [pending] [feat] [-] vieja T3 | depends: - | nota\nT4 [blocked] [feat] [-] vieja T4 | depends: - | nota\nT1 [done] [feat] [-] vieja T1 | depends: - | nota');
+    assert.match(text(await call('task_list', { status: 'hecha' })), /^T1 \[done\]/);
+    assert.match(text(await call('task_update', { id: 'T3', status: 'en_curso' })), /^T3 \[in_progress\]/);
+    const bad = await call('task_update', { id: 'T3', status: 'listo' });
+    assert.equal(bad.result.isError, true);
+    assert.match(text(bad), /invalid status: listo \(pending, in_progress, done, blocked\)/);
   }));

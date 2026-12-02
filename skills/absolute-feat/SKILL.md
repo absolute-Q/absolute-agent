@@ -1,48 +1,48 @@
 ---
 name: absolute-feat
-description: Construye una función nueva con test primero, en cortes pequeños. Usar ante "implementar", "agregar", "nueva función", "feature", "construir".
+description: Build a new function test-first, in small slices. Use on "implement", "add", "new function", "feature", "build" ("implementar", "agregar", "nueva función", "construir").
 ---
 
-# PASOS
+# STEPS
 
-1. Lee la tarea, sus criterios HECHO CUANDO y las rutas permitidas. No toques nada fuera de ellas.
-2. Busca con Grep y Glob los helpers y patrones existentes. Reutilízalos; no reimplementes lo que ya existe.
-3. Divide el trabajo en cortes pequeños, cada uno con un comportamiento observable.
-4. Por cada corte:
-   - RED: escribe un test que falle y ejecútalo (`node --test tests/<archivo>`). Confirma que falla por la razón esperada.
-   - GREEN: escribe el código mínimo que lo pasa. Ejecútalo.
-   - REFACTOR: limpia sin cambiar comportamiento. Ejecútalo otra vez.
-5. Cada comando, opción o mensaje nuevo actualiza su ayuda y su documentación.
-6. Al terminar, ejecuta el test enfocado y la suite completa (`node --test tests/`).
-7. Ejecuta la skill `absolute-testing` y registra el resultado con `task_update` (rule absolute-task).
-8. Pasa el cambio a absolute-review. No te revises a ti mismo.
+1. Read the task, its DONE WHEN criteria and the allowed paths. Touch nothing outside them.
+2. Search with Grep and Glob for existing helpers and patterns. Reuse them; do not reimplement what exists.
+3. Split the work into small slices, each with one observable behavior.
+4. For each slice:
+   - RED: write a failing test and run it (`node --test tests/<file>`). Confirm it fails for the expected reason.
+   - GREEN: write the minimal code that passes it. Run it.
+   - REFACTOR: clean up without changing behavior. Run it again.
+5. Each new command, option or message updates its help and its documentation.
+6. When done, run the focused test and the full suite (`node --test tests/`).
+7. Run the `absolute-testing` skill and record the result with `task_update` (rule absolute-task).
+8. Hand the change to absolute-review. Do not review yourself.
 
-# HECHO CUANDO
+# DONE WHEN
 
-- Cada comportamiento pedido tiene un test que vio fallar y luego pasar.
-- El test enfocado y la suite completa pasan; se informan los conteos observados.
-- Ningún archivo fuera de las rutas permitidas cambió.
-- La ayuda y los docs cubren lo nuevo.
+- Each requested behavior has a test that was seen failing and then passing.
+- The focused test and the full suite pass; observed counts are reported.
+- No file outside the allowed paths changed.
+- Help and docs cover what is new.
 
-# SALIDA
+# OUTPUT
 
-ABSOLUTE/1 con lo observado:
+ABSOLUTE/1 with what was observed:
 
 ```
 ABSOLUTE/1
-OBJ: <función construida>
-EST: <hecho | parcial | bloqueado>
-HECHO:
-- <corte>: RED visto, GREEN visto
-PEND: -
-ARCH: <rutas tocadas>
+OBJ: <function built>
+STATUS: <done | partial | blocked>
+DONE:
+- <slice>: RED seen, GREEN seen
+PENDING: -
+ARCH: <paths touched>
 CMD: node --test tests/
-RIESGO: <lo no verificado>
+RISK: <what was not verified>
 ```
 
-# LÍMITES
+# LIMITS
 
-- Sin test que falle primero no hay código de producción. Si no hay runner aplicable, di la excepción.
-- No agregues funciones, opciones ni dependencias que nadie pidió.
-- No declares un resultado que no ejecutaste.
-- Secretos y credenciales: `[REDACTADO]`.
+- No failing test first, no production code. If no runner applies, state the exception.
+- Do not add functions, options or dependencies nobody asked for.
+- Do not declare a result you did not run.
+- Secrets and credentials: `[REDACTADO]`.
