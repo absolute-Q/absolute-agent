@@ -7,6 +7,7 @@ import { emitKeypressEvents } from 'node:readline';
 import { spawnSync } from 'node:child_process';
 import { absoluteHome } from '../lib/absolute-crypto.mjs';
 import { readConfig, writeConfig, validateConfig } from '../lib/absolute-config.mjs';
+import { LOGO } from './logo.mjs';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -226,6 +227,7 @@ async function main() {
     console.error('El instalador necesita una terminal interactiva.');
     process.exit(1);
   }
+  console.log(`\n${LOGO}\n`);
   const dryRun = process.argv.includes('--dry-run');
   const target = await pick('¿Dónde instalar?', Object.keys(TARGETS));
   const categories = await pick('¿Qué instalar?', CATEGORIES, true);
