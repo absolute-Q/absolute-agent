@@ -1,37 +1,8 @@
 # absolute-agent
 
-```text
-                                            #  ##
-                                      ################
-                                   ####  ############.###
-                                 ####  ####################
-                               ####   #########        #######
-                             ####    #########            ###
-     ########   ############################
-  #####    ##############################
- ###        ##############################
-###          ############################
- ##          ##############################
- ###       ####    ###           ####    #########
-  ###   #####       ####          ####       ############
-      ####            ###           ###
-    ####               ##          ####
-  ####                ###         ###
-                    ###         ####
-                    ##
+<p align="center"><img src="docs/logo.png" alt="ABSOLUTE: logo ASCII: Napoleón cruzando los Alpes" width="720"></p>
 
-        ###  ####   ####  ###  #     #   # ##### #####
-       #   # #   # #     #   # #     #   #   #   #
-       ##### ####   ###  #   # #     #   #   #   ####
-       #   # #   #     # #   # #     #   #   #   #
-       #   # ####  ####   ###  #####  ###    #   #####
-```
-
-Configuración completa para CLIs de agentes de terminal (Claude Code, Codex, ...): skills, hooks y reglas. Parte del ecosistema ABSOLUTE.
-
-- Objetivo y criterios: [goal.md](goal.md)
-- Reglas del agente: [rules.md](rules.md)
-- Plan: [plan.md](plan.md)
+Presentación del proyecto: [presentacion.md](presentacion.md)
 
 ## Instalación
 
@@ -141,7 +112,7 @@ No escribe fuera de la carpeta de datos y de carpetas temporales.
 
 ## Límites conocidos de v1
 
-- Los hooks y el MCP tienen pruebas unitarias y se probaron con clientes reales donde se indica en `plan.md` (sección "Verificación v1"); no se ejerció una sesión interactiva larga con compactación real.
+- Los hooks y el MCP tienen pruebas unitarias y se probaron con clientes reales donde se indica en [presentacion.md](presentacion.md) (sección "Verificación"); no se ejerció una sesión interactiva larga con compactación real.
 - Codex no está verificado: `hooks.json`, registro del MCP y agentes en TOML son soporte sin comprobar.
 - El panel pone el token en la URL (solo localhost): quien vea la URL o el historial del navegador tiene acceso al panel de ese proyecto.
 - La clave de cifrado vive en un archivo 600 junto a los datos (`~/.absolute/key`); no usa el llavero del sistema operativo.
