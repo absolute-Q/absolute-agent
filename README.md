@@ -1,5 +1,32 @@
 # absolute-agent
 
+```text
+                                            #  ##
+                                      ################
+                                   ####  ############.###
+                                 ####  ####################
+                               ####   #########        #######
+                             ####    #########            ###
+     ########   ############################
+  #####    ##############################
+ ###        ##############################
+###          ############################
+ ##          ##############################
+ ###       ####    ###           ####    #########
+  ###   #####       ####          ####       ############
+      ####            ###           ###
+    ####               ##          ####
+  ####                ###         ###
+                    ###         ####
+                    ##
+
+        ###  ####   ####  ###  #     #   # ##### #####
+       #   # #   # #     #   # #     #   #   #   #
+       ##### ####   ###  #   # #     #   #   #   ####
+       #   # #   #     # #   # #     #   #   #   #
+       #   # ####  ####   ###  #####  ###    #   #####
+```
+
 Configuración completa para CLIs de agentes de terminal (Claude Code, Codex, ...): skills, hooks y reglas. Parte del ecosistema ABSOLUTE.
 
 - Objetivo y criterios: [goal.md](goal.md)
@@ -35,13 +62,15 @@ Antes de cambiar nada, el instalador copia lo que va a tocar a `~/.claude/absolu
 
 Para confirmar el MCP: `claude mcp list`.
 
+Contenido en inglés: reglas, skills, agentes y prompts de los hooks están en inglés para que el agente no traduzca en cada lectura; el agente sigue respondiéndote en tu idioma. Sin eliminar, el instalador no sobrescribe archivos existentes: si ya instalaste una versión anterior (en español), elige "Sí, eliminarla" para reemplazar las copias de `agents`, `rules` y `skills`. Las tareas guardadas con estados en español (`pendiente`, `en_curso`, `hecha`, `bloqueada`) se siguen leyendo: se muestran como `pending`, `in_progress`, `done` y `blocked`.
+
 ## Requisitos
 
 Node 22.5 o superior (usa `node:sqlite`; verificado en Node 26.8). Sin dependencias.
 
 ## Cómo se usa
 
-1. **Abre `claude` en tu proyecto** y escribe tu primer mensaje (aunque sea un saludo). ABSOLUTE INIT entrevista de a una pregunta: tema, tipo de trabajo, alcance, skills, intensidad y criterio de terminado. Si ya dijiste qué quieres, infiere las respuestas y solo confirma. Con `saltar` arma un GOAL mínimo.
+1. **Abre `claude` en tu proyecto** y escribe tu primer mensaje (aunque sea un saludo). Un hook no puede iniciar un turno del modelo por sí solo en una sesión interactiva; para que la entrevista arranque sin escribir nada, abre la sesión con un mensaje inicial: `claude "hola"`. Al abrir verás un aviso con el enlace al panel y a la guía en PDF (`docs/absolute-flow.pdf`: el flujo de uso de todo el ecosistema). ABSOLUTE INIT entrevista de a una pregunta: tema, tipo de trabajo, alcance, skills, agentes, modelo, effort, cuántos subagentes y si usar ultracode, y criterio de terminado. Si ya dijiste qué quieres, infiere las respuestas y solo confirma. Con `saltar` arma un GOAL mínimo (modelo heredado, effort por defecto, 3 subagentes, sin ultracode). El modelo y el effort de la sesión principal los cambias tú con `/model` y `/effort`; lo que respondes configura los subagentes y el modo ultracode.
 2. **Confirma el GOAL** (`Confirmar` o `Ajustar`). `absolute-architect` genera el plan en formato ABSOLUTE/1 con tareas `T1`, `T2`... Nada se ejecuta hasta que apruebes el plan.
 3. **Mira el panel.** El enlace con token aparece en la primera respuesta: ahí se dibuja la lista de tareas y puedes marcarlas En curso, Hecha o Bloqueada.
 4. **Trabaja por flujos:** plan, feat, test, review, fix, pr. Los tests corren después de cada feat o fix, y no hay PR sin suite en verde.
@@ -64,10 +93,11 @@ Se invocan con `/nombre` o las usa el agente solo según su descripción.
 | `/absolute-pr` | Preparar la entrega: suite en verde y commit convencional |
 | `/absolute-ultracode` | Modo intensivo: un agente por unidad en paralelo y verificación adversarial |
 | `/absolute-analytics` | Análisis de datos con fuentes reales y límites explícitos |
+| `/absolute-translate` | Traducir una sola vez los archivos estáticos (reglas, skills, agentes, hooks) a inglés, para que el agente no traduzca en cada lectura |
 
 ### Agentes
 
-`absolute-architect` dirige y planifica, y asigna cada tarea a `absolute-fullstack` (feat, fix y review sin seguridad), `absolute-devops` (pr y entrega), `absolute-pentester` (seguridad, solo lectura) o `absolute-analist` (analytics, solo lectura). Para que el architect sea la sesión principal: `claude --agent absolute-architect`.
+`absolute-architect` dirige y planifica, y asigna cada tarea a `absolute-fullstack` (feat, fix y review sin seguridad), `absolute-writer` (documentación, `.md` y traducciones), `absolute-devops` (pr y entrega), `absolute-pentester` (seguridad, solo lectura) o `absolute-analist` (analytics, solo lectura). Para que el architect sea la sesión principal: `claude --agent absolute-architect`.
 
 ### Reglas siempre activas
 

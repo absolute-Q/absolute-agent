@@ -43,8 +43,8 @@ absolute-agent/
 ├─ absolute.md                  entrada: el único .md raíz
 ├─ README.md · goal.md · rules.md · plan.md · plan.brief.md
 ├─ rules/ (10)   caveman · output · hash · memory · workflow · multiagent · role · map · test · task
-├─ skills/ (11)  goal · plan · architecture · feat · fix · review · pr · ultracode · analytics · testing · tasks
-├─ agents/ (5)   architect · fullstack · devops · pentester · analist
+├─ skills/ (12)  goal · plan · architecture · feat · fix · review · pr · ultracode · analytics · testing · tasks · translate
+├─ agents/ (6)   architect · fullstack · writer · devops · pentester · analist
 ├─ hooks/ (5)    compact · resume · initializing · graph · capture  (+ hooks.json)
 ├─ mcp/          absolute-database (.md + .mjs, 9 tools)
 ├─ web/          panel de tareas local (lo levanta el hook de inicio)

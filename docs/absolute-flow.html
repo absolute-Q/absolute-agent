@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>ABSOLUTE: flujo de uso</title>
+<style>
+@page { size: A4; margin: 13mm 14mm 13mm 14mm; }
+:root { --ink:#1d2433; --mut:#5b6577; --line:#d5dae3; --acc:#2f4bb8; --accbg:#eef1fb; --ok:#1c7a4b; --warn:#a15c00; --warnbg:#fff6e6; --code:#f4f5f8; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin:0; background:#fff; color:var(--ink); font:9.6pt/1.4 "DejaVu Sans","Helvetica Neue",Arial,sans-serif; }
+h1 { font-size:25pt; margin:0 0 2mm; letter-spacing:-.5px; }
+h2 { font-size:14pt; margin:0 0 3mm; color:var(--acc); border-bottom:1.5px solid var(--acc); padding-bottom:1.5mm; }
+h3 { font-size:10.8pt; margin:4mm 0 1.5mm; }
+p { margin:0 0 2.5mm; }
+.sub { color:var(--mut); font-size:11.5pt; margin-bottom:5mm; }
+section { break-after: page; }
+section:last-of-type { break-after: auto; }
+table { width:100%; border-collapse:collapse; margin:2mm 0 3mm; font-size:8.8pt; break-inside:auto; }
+th { text-align:left; background:var(--accbg); color:var(--acc); padding:1.6mm 2.2mm; border:1px solid var(--line); }
+td { padding:1.1mm 2mm; border:1px solid var(--line); vertical-align:top; }
+tr { break-inside:avoid; }
+code, pre { font-family:"DejaVu Sans Mono","Courier New",monospace; font-size:8.6pt; }
+code { background:var(--code); padding:.2mm 1mm; border-radius:2px; }
+pre { background:var(--code); border:1px solid var(--line); border-radius:3px; padding:2.5mm 3mm; margin:1.5mm 0 3mm; white-space:pre-wrap; break-inside:avoid; }
+.note { background:var(--accbg); border-left:3px solid var(--acc); padding:2mm 3mm; margin:2.5mm 0; break-inside:avoid; }
+.warn { background:var(--warnbg); border-left:3px solid var(--warn); padding:2mm 3mm; margin:2.5mm 0; break-inside:avoid; }
+ul, ol { margin:0 0 2.5mm; padding-left:5.5mm; }
+li { margin-bottom:1mm; }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:5mm; }
+.pill { display:inline-block; font-size:8.4pt; padding:.3mm 2mm; border-radius:9px; border:1px solid var(--acc); color:var(--acc); background:#fff; margin:0 .8mm .8mm 0; }
+.num { display:inline-block; width:5.2mm; height:5.2mm; line-height:5.2mm; border-radius:50%; background:var(--acc); color:#fff; text-align:center; font-size:8.5pt; font-weight:bold; margin-right:1.5mm; }
+svg { display:block; width:100%; height:auto; margin:2mm 0 3mm; }
+ul.two { columns:2; column-gap:6mm; }
+ul.two li { break-inside:avoid; }
+.foot { color:var(--mut); font-size:8.4pt; margin-top:4mm; }
+</style>
+</head>
+<body>
+
+<section>
+<h1>ABSOLUTE</h1>
+<p class="sub">Guía de uso del ecosistema: de abrir la sesión a retomar el trabajo al día siguiente.</p>
+
+<h2>1. Qué es ABSOLUTE</h2>
+<p>ABSOLUTE es una configuración para CLIs de agentes de terminal (Claude Code primero). Añade al agente una forma de trabajar fija: una entrevista inicial que fija el objetivo, un plan aprobado por ti, una lista de tareas visible, tests después de cada cambio y memoria que sobrevive entre sesiones. Todo lo que guarda va cifrado.</p>
+<p>La esencia son cuatro ideas: <b>resumido</b> (respuestas cortas), <b>cifrado</b> (AES-256-GCM sobre gzip), <b>memoria constante</b> y <b>formato estricto</b> (los planes y resúmenes usan siempre ABSOLUTE/1).</p>
+
+<h3>Las piezas</h3>
+<table>
+<tr><th style="width:25%">Pieza</th><th>Qué hace</th></tr>
+<tr><td><b>Hooks</b> (5)</td><td>Scripts que el CLI ejecuta solos. <code>resume</code> restaura el último resumen y las tareas abiertas; <code>initializing</code> inyecta la entrevista y levanta el panel; <code>graph</code> inyecta el mapa del repo; <code>capture</code> guarda cada mensaje cifrado; <code>compact</code> fuerza el formato ABSOLUTE/1 al compactar.</td></tr>
+<tr><td><b>Rules</b> (10)</td><td>Reglas siempre activas del agente: respuestas breves, formato, cifrado, memoria, flujos, tests, tareas (lista en la sección 5).</td></tr>
+<tr><td><b>Skills</b> (12)</td><td>Procedimientos que invocas con <code>/nombre</code> o que el agente elige solo por su descripción: GOAL, plan, feat, fix, review, pr, etc.</td></tr>
+<tr><td><b>Agentes</b> (6)</td><td>Roles con permisos distintos. <code>absolute-architect</code> dirige y planifica; los demás ejecutan una tarea cada uno.</td></tr>
+<tr><td><b>MCP <code>absolute-database</code></b></td><td>Servidor local con 9 herramientas: <code>memory_save</code>, <code>memory_search</code>, <code>memory_recent</code>, <code>memory_sessions</code>, <code>reminder_add</code>, <code>reminder_list</code>, <code>task_add</code>, <code>task_update</code>, <code>task_list</code>. El agente las usa solo.</td></tr>
+<tr><td><b>Panel de tareas</b></td><td>Página local (solo <code>127.0.0.1</code>) que dibuja la lista de tareas en vivo y permite cambiar su estado. Lo genera código, no el agente.</td></tr>
+<tr><td><b>Memoria cifrada</b></td><td>Base SQLite en <code>~/.absolute/</code> con tus conversaciones, resúmenes, recordatorios y tareas. La clave es un archivo con permisos 0600. Nada queda en texto plano.</td></tr>
+</table>
+
+<div class="note"><b>Idea clave:</b> tú decides el objetivo y apruebas el plan. Entre esos dos puntos y la entrega, el agente trabaja por tareas registradas, con tests después de cada cambio y sin pedirte que repitas el contexto.</div>
+</section>
+
+<section>
+<h2>2. Instalar y comprobar</h2>
+<h3>Un comando</h3>
+<pre>git clone https://github.com/absolute-Q/absolute-agent.git
+cd absolute-agent &amp;&amp; node setup/install.mjs</pre>
+<p>Requiere Node 22.5 o superior (usa <code>node:sqlite</code>) y no tiene dependencias. El instalador es guiado: eliges con flechas y Enter.</p>
+<ol>
+<li>CLI destino: Claude Code o Codex.</li>
+<li>Categorías a instalar: <code>agents</code>, <code>rules</code>, <code>skills</code>, <code>hooks</code>, <code>mcp</code>.</li>
+<li>Límite de contexto para compactar (solo Claude Code): 150000 por defecto, o 100000, 200000, 300000 tokens.</li>
+<li>Minutos entre recordatorios: 30 por defecto, o 15, 60.</li>
+<li>Si quieres eliminar la configuración externa existente de las categorías copiadas.</li>
+<li>Confirmación.</li>
+</ol>
+<p><code>agents</code>, <code>rules</code> y <code>skills</code> se copian a <code>~/.claude/</code>. Los <code>hooks</code> no se copian: se registran en <code>settings.json</code> apuntando a este clon, así que <b>no muevas ni borres la carpeta clonada</b>. El <code>mcp</code> se registra con <code>claude mcp add</code>.</p>
+<div class="note">Antes de cambiar nada, el instalador respalda lo que va a tocar en <code>~/.claude/absolute-backup-&lt;fecha&gt;/</code>. Con <code>--dry-run</code> muestra qué haría sin hacerlo.</div>
+
+<h3>Comprobar que quedó bien</h3>
+<pre>node setup/doctor.mjs
+claude mcp list        # debe mostrar absolute-database conectado</pre>
+<p><code>doctor</code> imprime una línea por comprobación: <code>OK</code>, <code>AVISO</code> o <code>FALLA</code>. Sale con código 0 si ninguna falla y con 1 si alguna falla. Revisa:</p>
+<ul>
+<li>Node 22.5 o superior y <code>node:sqlite</code>.</li>
+<li>Carpeta de datos escribible, clave con permisos 600, la base abre y descifra.</li>
+<li>Hooks registrados (PreCompact, PostCompact, SessionStart, UserPromptSubmit, Stop) y que cada script exista en disco (detecta un clon movido).</li>
+<li>Límite de compactación, agents, rules y skills copiados.</li>
+<li>El MCP conectado y respondiendo con 9 herramientas.</li>
+<li>El panel arranca en <code>127.0.0.1</code> y responde <code>/health</code>.</li>
+</ul>
+<p>Opciones: <code>--cli claude|codex</code>, <code>--home &lt;dir&gt;</code>, <code>--json</code>.</p>
+
+<h3>Empezar a usarlo</h3>
+<p>Abre <code>claude</code> en tu proyecto. Hay una limitación de la plataforma que conviene conocer: <b>una sesión interactiva no puede iniciar un turno del modelo sin un primer mensaje</b>, y ningún hook puede forzarlo. Por eso la entrevista arranca con tu primer mensaje, aunque sea un saludo. Para que arranque sola puedes pasar ese mensaje al abrir:</p>
+<pre>claude "hola"</pre>
+<p>Para que el architect sea la sesión principal: <code>claude --agent absolute-architect</code>.</p>
+</section>
+
+<section>
+<h2>3. El flujo completo</h2>
+<p>Un solo recorrido, en tres tramos. Los números del diagrama son los de la lista detallada de la página siguiente.</p>
+
+<svg viewBox="0 0 720 490" role="img" aria-label="Diagrama del flujo ABSOLUTE en tres tramos: abrir sesión, GOAL y plan, ejecución y memoria" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2f4bb8"/></marker>
+<style>
+.bx{fill:#fff;stroke:#2f4bb8;stroke-width:1.6}
+.bu{fill:#eef1fb;stroke:#2f4bb8;stroke-width:1.6}
+.bd{fill:#e9f5ee;stroke:#1c7a4b;stroke-width:1.6}
+.t{font-size:12px;fill:#1d2433}
+.tb{font-size:12.5px;font-weight:bold;fill:#1d2433}
+.ts{font-size:10.4px;fill:#5b6577}
+.bl{font-size:12px;font-weight:bold;fill:#2f4bb8;letter-spacing:.5px}
+.n{fill:#2f4bb8}
+.nt{font-size:11px;font-weight:bold;fill:#fff;text-anchor:middle}
+.ln{stroke:#2f4bb8;stroke-width:1.8;fill:none}
+.band{fill:none;stroke:#d5dae3;stroke-width:1;stroke-dasharray:4 3}
+</style>
+</defs>
+
+<!-- Band 1 -->
+<rect class="band" x="4" y="4" width="712" height="130" rx="6"/>
+<text class="bl" x="16" y="24">A · ABRIR LA SESIÓN</text>
+<rect class="bx" x="20" y="36" width="200" height="86" rx="6"/>
+<circle class="n" cx="20" cy="36" r="10"/><text class="nt" x="20" y="40">1</text>
+<text class="tb" x="32" y="58">Hooks de inicio</text>
+<text class="t" x="32" y="75">resume: memoria y tareas</text>
+<text class="t" x="32" y="90">initializing: entrevista y panel</text>
+<text class="t" x="32" y="105">graph: mapa del repo</text>
+<rect class="bx" x="260" y="36" width="200" height="86" rx="6"/>
+<circle class="n" cx="260" cy="36" r="10"/><text class="nt" x="260" y="40">2</text>
+<text class="tb" x="272" y="58">Primer mensaje</text>
+<text class="t" x="272" y="75">Para arrancar solo: claude "hola"</text>
+<text class="ts" x="272" y="92">Una sesión interactiva no inicia un</text>
+<text class="ts" x="272" y="104">turno sin un primer mensaje.</text>
+<rect class="bu" x="500" y="36" width="200" height="86" rx="6"/>
+<circle class="n" cx="500" cy="36" r="10"/><text class="nt" x="500" y="40">3</text>
+<text class="tb" x="512" y="58">Entrevista (INIT)</text>
+<text class="t" x="512" y="75">Una pregunta por vez.</text>
+<text class="ts" x="512" y="91">tema · tipo · alcance · skills</text>
+<text class="ts" x="512" y="103">modelo · effort · subagentes</text>
+<text class="ts" x="512" y="115">ultracode · criterio de terminado</text>
+<path class="ln" d="M220 79 H258" marker-end="url(#ar)"/>
+<path class="ln" d="M460 79 H498" marker-end="url(#ar)"/>
+<path class="ln" d="M600 122 V148 H205 V172" marker-end="url(#ar)"/>
+<text class="ts" x="400" y="142" text-anchor="middle">“saltar” arma un GOAL mínimo</text>
+
+<!-- Band 2 -->
+<rect class="band" x="4" y="144" width="712" height="150" rx="6"/>
+<text class="bl" x="16" y="162" dy="2">B · GOAL Y PLAN</text>
+<rect class="bu" x="20" y="176" width="200" height="86" rx="6"/>
+<circle class="n" cx="20" cy="176" r="10"/><text class="nt" x="20" y="180">4</text>
+<text class="tb" x="32" y="198">Confirmar el GOAL</text>
+<text class="ts" x="32" y="213">OBJ · SCOPE · OUT · DONE WHEN</text>
+<text class="ts" x="32" y="225">SKILLS · AGENTS · MODEL · EFFORT</text>
+<text class="ts" x="32" y="237">SUBAGENTS · ULTRACODE</text>
+<text class="t" x="32" y="253">Tú: Confirmar o Ajustar.</text>
+<rect class="bx" x="260" y="176" width="200" height="86" rx="6"/>
+<circle class="n" cx="260" cy="176" r="10"/><text class="nt" x="260" y="180">5</text>
+<text class="tb" x="272" y="198">absolute-architect</text>
+<text class="t" x="272" y="215">Lee el mapa y escribe el plan</text>
+<text class="t" x="272" y="230">en formato ABSOLUTE/1, con</text>
+<text class="t" x="272" y="245">tareas T1, T2, ...</text>
+<rect class="bu" x="500" y="176" width="200" height="86" rx="6"/>
+<circle class="n" cx="500" cy="176" r="10"/><text class="nt" x="500" y="180">6</text>
+<text class="tb" x="512" y="198">Aprobar el plan</text>
+<text class="t" x="512" y="215">Nada se ejecuta antes de tu</text>
+<text class="t" x="512" y="230">aprobación. Si falta un dato,</text>
+<text class="t" x="512" y="245">el architect hace una pregunta.</text>
+<path class="ln" d="M220 219 H258" marker-end="url(#ar)"/>
+<path class="ln" d="M460 219 H498" marker-end="url(#ar)"/>
+<path class="ln" d="M600 262 V286 H205 V322" marker-end="url(#ar)"/>
+
+<!-- Band 3 -->
+<rect class="band" x="4" y="294" width="712" height="190" rx="6"/>
+<text class="bl" x="16" y="312" dy="2">C · EJECUCIÓN Y MEMORIA</text>
+<rect class="bx" x="20" y="326" width="200" height="86" rx="6"/>
+<circle class="n" cx="20" cy="326" r="10"/><text class="nt" x="20" y="330">7</text>
+<text class="tb" x="32" y="348">Tareas en la base</text>
+<text class="t" x="32" y="365">Se guardan cifradas (task_add)</text>
+<text class="t" x="32" y="380">y aparecen en el panel local</text>
+<text class="t" x="32" y="395">en vivo, con un enlace.</text>
+<rect class="bx" x="260" y="326" width="200" height="86" rx="6"/>
+<circle class="n" cx="260" cy="326" r="10"/><text class="nt" x="260" y="330">8</text>
+<text class="tb" x="272" y="348">Flujos por tarea</text>
+<text class="t" x="272" y="365">plan · feat · test · review</text>
+<text class="t" x="272" y="380">· fix · pr</text>
+<text class="ts" x="272" y="396">Tests tras cada feat o fix. Sin</text>
+<text class="ts" x="272" y="407">suite en verde no hay PR.</text>
+<rect class="bd" x="500" y="326" width="200" height="86" rx="6"/>
+<circle class="n" cx="500" cy="326" r="10" style="fill:#1c7a4b"/><text class="nt" x="500" y="330">9</text>
+<text class="tb" x="512" y="348">Memoria y reanudar</text>
+<text class="t" x="512" y="365">Captura cifrada de cada mensaje;</text>
+<text class="t" x="512" y="380">compactación en ABSOLUTE/1;</text>
+<text class="t" x="512" y="395">la próxima sesión retoma.</text>
+<path class="ln" d="M220 369 H258" marker-end="url(#ar)"/>
+<path class="ln" d="M460 369 H498" marker-end="url(#ar)"/>
+<path class="ln" d="M600 412 V428" marker-end="url(#ar)"/>
+<rect class="bd" x="20" y="430" width="680" height="50" rx="6"/>
+<text class="tb" x="32" y="450">Siguiente sesión: se vuelve al paso 1</text>
+<text class="t" x="32" y="468">resume restaura el último resumen ABSOLUTE/1, los recordatorios y las tareas abiertas.</text>
+</svg>
+
+<h3>La entrevista, pregunta por pregunta</h3>
+<p>Una pregunta por vez, con opciones concretas (siempre puedes escribir la tuya). Hasta cerrar la entrevista el agente no escribe código ni cambia nada.</p>
+<table>
+<tr><th style="width:21%">Pregunta</th><th>Qué se decide</th></tr>
+<tr><td>Tema</td><td>Construir algo nuevo, corregir un problema, revisar o auditar, entregar un cambio.</td></tr>
+<tr><td>Tipo de trabajo</td><td>feat, fix, review, pr, plan, architecture o analytics.</td></tr>
+<tr><td>Alcance</td><td>Rutas o repos incluidos y qué NO se toca.</td></tr>
+<tr><td>Skills</td><td>Las que corresponden al tipo; puedes quitar o agregar.</td></tr>
+<tr><td>Modelo y effort</td><td>Para los subagentes que lance el architect.</td></tr>
+<tr><td>Subagentes</td><td>Cuántos puede usar en paralelo.</td></tr>
+<tr><td>Ultracode</td><td>Sí o no: reparto amplio en paralelo y verificación adversarial.</td></tr>
+<tr><td>Terminado</td><td>Criterio verificable por comando, test o lectura. Si es vago, el agente lo reformula y te pide confirmar.</td></tr>
+</table>
+<p>Con <code>saltar</code> el agente arma un GOAL mínimo con lo que ya sabe y pasa a delegar.</p>
+<div class="warn"><b>Modelo y effort de la sesión principal:</b> los cambias tú con <code>/model</code> y <code>/effort</code>. Las respuestas de la entrevista configuran los subagentes que lance el architect y el modo ultracode; no cambian la sesión principal.</div>
+</section>
+
+<section>
+<h2>3. El flujo, paso a paso (detalle)</h2>
+<ol style="padding-left:0; list-style:none">
+<li><span class="num">1</span><b>Hooks de inicio.</b> Al abrir una sesión nueva (<code>startup</code> o <code>clear</code>) se ejecutan <code>resume</code>, <code>initializing</code> y <code>graph</code>. <code>resume</code> trae el último resumen ABSOLUTE/1 del proyecto, los recordatorios y las tareas abiertas. <code>initializing</code> inyecta la entrevista y el enlace del panel. <code>graph</code> inyecta el mapa del repo, para que el agente no lea archivo por archivo.</li>
+<li><span class="num">2</span><b>Primer mensaje.</b> Es lo que activa la entrevista. Si hay memoria restaurada, el agente pregunta primero si continúas desde lo pendiente o empiezas una tarea nueva.</li>
+<li><span class="num">3</span><b>Entrevista.</b> Si tu primer mensaje ya dice qué quieres, el agente infiere esas respuestas y solo las confirma. Preguntas en la página anterior.</li>
+</ol>
+
+
+<ol start="4" style="padding-left:0; list-style:none">
+<li><span class="num">4</span><b>Confirmar el GOAL.</b> El agente escribe el bloque y tú eliges <i>Confirmar</i> o <i>Ajustar</i>. Sin GOAL confirmado no hay delegación.</li>
+</ol>
+<pre>GOAL
+OBJ: &lt;objetivo, una línea&gt;
+SCOPE: &lt;rutas o repos incluidos&gt;
+OUT: &lt;lo que NO se toca&gt;
+DONE WHEN:
+- &lt;criterio verificable&gt;
+SKILLS: &lt;lista&gt;
+AGENTS: &lt;lista&gt;
+MODEL: &lt;modelo&gt;
+EFFORT: &lt;effort&gt;
+SUBAGENTS: &lt;cantidad&gt;
+ULTRACODE: &lt;yes | no&gt;</pre>
+
+<ol start="5" style="padding-left:0; list-style:none">
+<li><span class="num">5</span><b>Plan.</b> <code>absolute-architect</code> recibe el GOAL literal, lee el mapa, separa el trabajo en tareas, asigna un agente por tarea y devuelve el plan en ABSOLUTE/1 con las tareas <code>T1</code>, <code>T2</code>... en PENDING. El architect no escribe archivos: solo planifica y dirige.</li>
+<li><span class="num">6</span><b>Aprobar.</b> Ves el plan y decides. Con el plan aprobado se despachan las tareas: un agente por tarea y en paralelo solo las independientes. Cada resultado se verifica contra su DONE WHEN.</li>
+<li><span class="num">7</span><b>Tareas y panel.</b> El plan aprobado se guarda como tareas en la base cifrada (skill <code>absolute-tasks</code>). El panel las dibuja en vivo; el enlace tiene la forma <code>http://127.0.0.1:&lt;puerto&gt;/?t=&lt;token&gt;</code> y el agente lo muestra en su primera respuesta. Las acciones del panel y del agente van a la misma lista.</li>
+</ol>
+
+<ol start="8" style="padding-left:0; list-style:none">
+<li><span class="num">8</span><b>Flujos.</b> Cada tarea recorre el flujo que le toca. Orden: plan, feat, review, pr; un fix devuelve a review. <b>Después de cada feat o fix corre el test enfocado y luego la suite completa</b>; la unidad no se da por hecha sin verde. La revisión la hace otra instancia, nunca quien escribió el cambio. <code>pr</code> solo va tras una review aprobada. Un recordatorio periódico (cada 30 minutos por defecto) guarda un resumen breve de lo pendiente si una tarea lleva mucho en curso.</li>
+<li><span class="num">9</span><b>Memoria, compactación y reanudar.</b> El hook <code>capture</code> guarda cada mensaje, tuyo y del agente, cifrado en <code>~/.absolute/</code>. Al superar el límite de contexto elegido en la instalación, Claude Code compacta y el hook <code>compact</code> exige el resumen en formato ABSOLUTE/1. En la próxima sesión <code>resume</code> lo restaura junto con las tareas abiertas. Para recuperar un dato concreto, pídeselo al agente: busca con <code>memory_search</code>.</li>
+</ol>
+
+<h3>Estados de una tarea</h3>
+<table>
+<tr><th style="width:20%">Estado</th><th>Significado</th></tr>
+<tr><td><code>pending</code></td><td>Registrada, aún no empezada.</td></tr>
+<tr><td><code>in_progress</code></td><td>Un agente trabaja en ella (una por agente).</td></tr>
+<tr><td><code>done</code></td><td>Su DONE WHEN está verificado y los tests están en verde; la nota lleva el comando y los conteos.</td></tr>
+<tr><td><code>blocked</code></td><td>No puede avanzar; la nota dice por qué.</td></tr>
+</table>
+<p>Los cambios son filas nuevas (solo se añade, nunca se reescribe). En el panel los botones son <i>En curso</i>, <i>Hecha</i>, <i>Bloqueada</i> y <i>Reabrir</i>.</p>
+
+</section>
+
+<section>
+<h2>4. Skills y agentes</h2>
+<h3>Las 12 skills</h3>
+<p>Se invocan con <code>/nombre</code> o las usa el agente según su descripción.</p>
+<table>
+<tr><th style="width:27%">Skill</th><th>Cuándo usarla</th></tr>
+<tr><td><code>absolute-goal</code></td><td>Al empezar: convierte tu petición en un GOAL con criterios verificables y lo confirma contigo.</td></tr>
+<tr><td><code>absolute-plan</code></td><td>Con un GOAL confirmado: plan ABSOLUTE/1 con tareas numeradas, vía <code>absolute-architect</code>.</td></tr>
+<tr><td><code>absolute-tasks</code></td><td>Al aprobar un plan o llegar trabajo nuevo: genera la lista de tareas y la guarda en la base.</td></tr>
+<tr><td><code>absolute-architecture</code></td><td>Antes de construir algo grande: componentes, flujo de datos, interfaces y tradeoffs.</td></tr>
+<tr><td><code>absolute-feat</code></td><td>Función nueva, con test primero y en cortes pequeños.</td></tr>
+<tr><td><code>absolute-testing</code></td><td>Tras cada feat o fix: escribir tests (RED, GREEN, comprobar que el test muerde).</td></tr>
+<tr><td><code>absolute-fix</code></td><td>Un fallo: reproducir, hallar la causa raíz y corregirla una vez.</td></tr>
+<tr><td><code>absolute-review</code></td><td>Revisión independiente de solo lectura de un diff, antes del PR.</td></tr>
+<tr><td><code>absolute-pr</code></td><td>Preparar la entrega: suite en verde, commit convencional y resumen.</td></tr>
+<tr><td><code>absolute-ultracode</code></td><td>Trabajo grande: un agente por unidad en paralelo y verificación adversarial hasta que no aparezca nada nuevo.</td></tr>
+<tr><td><code>absolute-analytics</code></td><td>Análisis de datos con pregunta y métrica definidas, fuentes reales y límites explícitos.</td></tr>
+<tr><td><code>absolute-translate</code></td><td>Traducción única de archivos estáticos (skills, hooks, reglas) al inglés, para que el agente no traduzca cada vez que los lee. No usa MCP ni servicios externos.</td></tr>
+</table>
+
+<h3>Los 6 agentes</h3>
+<table>
+<tr><th style="width:23%">Agente</th><th style="width:19%">Permisos</th><th>Cuándo se usa</th></tr>
+<tr><td><code>absolute-architect</code></td><td>Solo lectura</td><td>Siempre dirige. Genera el plan y reparte las tareas. Se invoca al inicio de cada sesión.</td></tr>
+<tr><td><code>absolute-fullstack</code></td><td>Lee y escribe</td><td>Tareas feat y fix dentro de un alcance acotado. También revisa (sin seguridad) el cambio de otra instancia, nunca el propio.</td></tr>
+<tr><td><code>absolute-writer</code></td><td>Lee y escribe (solo documentación)</td><td>Documentación: READMEs, guías, archivos .md, changelogs y traducciones, dentro de un alcance acotado. El architect le asigna las tareas de docs (flujo feat). No cambia el comportamiento del código ni hace commits.</td></tr>
+<tr><td><code>absolute-devops</code></td><td>Lee y escribe</td><td>PR, entrega y CI: commits y resumen de entrega. Prepara, no publica: sin permiso explícito no hace push ni despliegue.</td></tr>
+<tr><td><code>absolute-pentester</code></td><td>Solo lectura</td><td>Revisión de seguridad defensiva, dentro del alcance autorizado.</td></tr>
+<tr><td><code>absolute-analist</code></td><td>Solo lectura</td><td>Analítica: responde preguntas con datos reales, con fuente y límites.</td></tr>
+</table>
+<div class="note">Un agente por tarea; las independientes corren en paralelo solo si sus rutas de edición no se solapan. La revisión de un cambio nunca la hace quien lo escribió.</div>
+</section>
+
+<section>
+<h2>5. Reglas, formato y límites</h2>
+<h3>Reglas siempre activas (10)</h3>
+<ul class="two">
+<li><code>caveman</code>: Respuestas resumidas: primero la respuesta, sin relleno.</li>
+<li><code>output</code>: Planes, resúmenes y traspasos en ABSOLUTE/1.</li>
+<li><code>hash</code>: Cifrar antes de actuar; los secretos nunca se guardan (<code>[REDACTADO]</code>).</li>
+<li><code>memory</code>: Consultar la base antes de pedirte lo que ya contiene; guardar decisiones.</li>
+<li><code>workflow</code>: Toda tarea entra por un flujo: plan, feat, review, fix, pr.</li>
+<li><code>multiagent</code>: Un agente por tarea; paralelo solo con superficies disjuntas.</li>
+<li><code>role</code>: Elegir el agente de cada tarea antes de empezar.</li>
+<li><code>map</code>: Leer el mapa del repo antes de abrir archivos.</li>
+<li><code>test</code>: Tests después de cada feat o fix; verde antes de seguir.</li>
+<li><code>task</code>: Todo pasa por la lista de tareas de la base.</li>
+</ul>
+
+<h3>Formato ABSOLUTE/1</h3>
+<p>Todo plan, resumen o traspaso usa siempre las mismas siete secciones, en este orden, con un máximo de 40 líneas. Una sección sin contenido lleva <code>-</code>. Los secretos se escriben como <code>[REDACTADO]</code>.</p>
+<pre>ABSOLUTE/1
+OBJ: &lt;objetivo, una línea&gt;
+STATUS: &lt;done | partial | blocked&gt;
+DONE:
+- &lt;resultado verificado&gt;
+PENDING:
+- &lt;próximo paso concreto&gt;
+ARCH: &lt;rutas, separadas por coma&gt;
+CMD: &lt;comandos exactos útiles&gt;
+RISK: &lt;bloqueos, supuestos, incógnitas&gt;</pre>
+<p><b>OBJ</b> qué se busca · <b>STATUS</b> cómo va · <b>DONE</b> resultados verificados · <b>PENDING</b> lo que falta · <b>ARCH</b> rutas tocadas · <b>CMD</b> comandos exactos útiles · <b>RISK</b> fallos, supuestos y lo no verificado.</p>
+
+<h3>Límites conocidos</h3>
+<div class="warn">
+<ul style="margin-bottom:0">
+<li><b>Codex sin verificar.</b> El soporte (hooks, registro del MCP, agentes) existe pero no se ha comprobado.</li>
+<li><b>Token en la URL del panel.</b> Solo escucha en localhost, pero quien vea la URL o el historial del navegador accede al panel de ese proyecto.</li>
+<li><b>La clave de cifrado es un archivo 0600</b> (<code>~/.absolute/key</code>) junto a los datos; no usa el llavero del sistema operativo.</li>
+<li><b>Compactación larga no ejercida.</b> Los hooks y el MCP tienen tests y se probaron con clientes reales, pero no se probó una sesión interactiva larga con compactación real.</li>
+<li><b>El primer mensaje lo escribes tú.</b> Ningún hook puede iniciar un turno del modelo; usa <code>claude "hola"</code> para arrancar sin pasos extra.</li>
+<li><b>Modelo y effort de la sesión principal</b> los cambias con <code>/model</code> y <code>/effort</code>; la entrevista solo configura subagentes y ultracode.</li>
+<li>La búsqueda descifra en memoria todas las filas del alcance: no hay índice sobre datos cifrados.</li>
+</ul>
+</div>
+<p class="foot">Fuente: README.md, absolute.md, rules.md, hooks/, skills/, agents/, mcp/, web/ y setup/ de absolute-agent. Repositorio: https://github.com/absolute-Q/absolute-agent.git · Licencia MIT.</p>
+</section>
+
+</body>
+</html>
